@@ -1,13 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @copyright 2026 Crehler Sp. z o.o.
  * @link https://crehler.com/
  * @license proprietary
  * support@crehler.com
  */
-
-declare(strict_types=1);
 
 namespace Crehler\PaymentBundle\Application\Service\BlikPayment;
 
@@ -17,28 +17,43 @@ use Crehler\PaymentBundle\Domain\Enum\PaymentType;
 use Crehler\PaymentBundle\Domain\Exception\{EmptyCartException, PaymentMethodNotFoundException};
 use Crehler\PaymentBundle\Domain\Repository\OrderRepositoryInterface;
 use Crehler\PaymentBundle\Domain\ValueObjects\BlikPayment;
+use Crehler\PaymentBundle\Infrastructure\Consent\GatewayConsentResolver;
 use Crehler\PaymentBundle\Infrastructure\Resolver\PaymentMethodContractResolver;
 use Crehler\PaymentBundle\Shared\EnhancedLogger;
 use Shopware\Core\Checkout\Cart\Cart;
 use Shopware\Core\Checkout\Cart\SalesChannel\{AbstractCartOrderRoute, CartOrderRoute, CartService};
 use Shopware\Core\Checkout\Order\OrderEntity;
+use Shopware\Core\Checkout\Order\SalesChannel\OrderService;
+use Shopware\Core\Checkout\Order\Validation\OrderValidationFactory;
 use Shopware\Core\Checkout\Payment\{PaymentMethodEntity, PaymentProcessor};
+use Shopware\Core\Content\Product\ProductDefinition;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
 use Shopware\Core\Framework\Uuid\Uuid;
-use Shopware\Core\Framework\Validation\DataBag\RequestDataBag;
+use Shopware\Core\Framework\Validation\BuildValidationEvent;
+use Shopware\Core\Framework\Validation\DataBag\{DataBag, RequestDataBag};
+use Shopware\Core\Framework\Validation\{DataValidationFactoryInterface, DataValidator};
+use Shopware\Core\Framework\Validation\Exception\ConstraintViolationException;
 use Shopware\Core\System\SalesChannel\Entity\SalesChannelRepository;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RouterInterface;
+use Symfony\Component\Validator\Constraints\NotBlank;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Throwable;
 
+use function array_filter;
+use function is_scalar;
 use function preg_replace;
 
 final readonly class BlikPaymentService
 {
+    private const BLIK_CODE_FIELD = 'blikCode';
+
+    private const CART_HASH_FIELD = 'hash';
+
     public function __construct(
         private CartService $cartService,
         private OrderRepositoryInterface $orderRepository,
@@ -51,6 +66,11 @@ final readonly class BlikPaymentService
         private PaymentProcessor $paymentProcessor,
         private RouterInterface $router,
         private EnhancedLogger $logger,
+        #[Autowire(service: OrderValidationFactory::class)]
+        private DataValidationFactoryInterface $orderValidationFactory,
+        private DataValidator $dataValidator,
+        private EventDispatcherInterface $eventDispatcher,
+        private GatewayConsentResolver $consentResolver,
     ) {
     }
 
@@ -72,7 +92,14 @@ final readonly class BlikPaymentService
         $this->applyRequestedPaymentMethod($blikPayment->paymentMethodId, $requestDTO->salesChannelContext);
 
         $cart = $this->getCart($requestDTO->salesChannelContext);
-        $order = $this->createOrder($cart, $requestDTO->salesChannelContext);
+
+        // Server-side checkout confirmation (tos / revocation / gateway consent) BEFORE the
+        // order exists. The route used to hard-code tos=true, so the acceptance was only
+        // enforced by the storefront's HTML `required` — any Store API client skipped it.
+        $orderData = $this->extractOrderData($requestDTO->request);
+        $this->validateOrderData($cart, $orderData, $requestDTO->salesChannelContext);
+
+        $order = $this->createOrder($cart, $requestDTO->salesChannelContext, $orderData);
         $orderId = $order->getId();
 
         if ($requestDTO->customFields !== null && $requestDTO->customFields !== []) {
@@ -204,13 +231,49 @@ final readonly class BlikPaymentService
         return $cart;
     }
 
-    private function createOrder(Cart $cart, SalesChannelContext $context): OrderEntity
+    /**
+     * Mirrors OrderService::validateOrderData() of the core checkout (order.create definition:
+     * tos when core.cart.showTosCheckbox, revocation for digital goods, BuildValidationEvent for
+     * other plugins) and adds the gateway consent of the BLIK method when its provider requires
+     * active acceptance.
+     *
+     * @throws ConstraintViolationException 400 with per-field pointers (/tos, /revocation, /consent)
+     */
+    private function validateOrderData(Cart $cart, RequestDataBag $data, SalesChannelContext $context): void
     {
-        $dataBag = new RequestDataBag([
-            'tos' => true,
-        ]);
+        $definition = $this->orderValidationFactory->create($context);
 
-        $orderResponse = $this->cartOrderRoute->order($cart, $context, $dataBag);
+        if ($cart->getLineItems()->hasLineItemWithProductType(ProductDefinition::TYPE_DIGITAL)) {
+            $definition->add('revocation', new NotBlank());
+        }
+
+        if ($this->consentResolver->requiresAcceptance($context->getPaymentMethod(), $context)) {
+            $definition->add('consent', new NotBlank());
+        }
+
+        $validationEvent = new BuildValidationEvent($definition, new DataBag($data->all()), $context->getContext());
+        $this->eventDispatcher->dispatch($validationEvent, $validationEvent->getName());
+
+        $this->dataValidator->validate($data->all(), $definition);
+    }
+
+    /**
+     * Scalar fields only (a tos[]=x array must not satisfy NotBlank); absent keys stay absent so
+     * the validator reports them as missing.
+     */
+    private function extractOrderData(Request $request): RequestDataBag
+    {
+        $data = array_filter($request->request->all(), is_scalar(...));
+        unset($data[self::BLIK_CODE_FIELD], $data[self::CART_HASH_FIELD]);
+
+        return new RequestDataBag($data);
+    }
+
+    private function createOrder(Cart $cart, SalesChannelContext $context, RequestDataBag $orderData): OrderEntity
+    {
+        // tos / revocation / consent were validated above. consent is forwarded too: the order
+        // placement re-checks it for every client (CheckoutPlaceOrderConsentSubscriber).
+        $orderResponse = $this->cartOrderRoute->order($cart, $context, $orderData);
         $orderId = $orderResponse->getOrder()->getId();
 
         return $this->orderRepository->getOrderWithTransactions($orderId);
@@ -250,7 +313,7 @@ final readonly class BlikPaymentService
 
     private function attachBlikCodeToRequest(Request $request, string $blikCode): Request
     {
-        $request->request->set('blikCode', $blikCode);
+        $request->request->set(self::BLIK_CODE_FIELD, $blikCode);
 
         return $request;
     }

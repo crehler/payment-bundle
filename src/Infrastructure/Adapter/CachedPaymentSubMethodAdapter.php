@@ -1,13 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @copyright 2026 Crehler Sp. z o.o.
  * @link https://crehler.com/
  * @license proprietary
  * support@crehler.com
  */
-
-declare(strict_types=1);
 
 namespace Crehler\PaymentBundle\Infrastructure\Adapter;
 
@@ -86,7 +86,7 @@ final class CachedPaymentSubMethodAdapter implements PaymentSubMethodPort
             $item = $this->cache->getItem($key);
         } catch (Throwable $e) {
             $this->logger->error('Payment sub-method cache unavailable; asking the gateway directly', [
-                'exception' => $e->getMessage(),
+                'exception' => $e,
             ]);
 
             return $this->memo[$key] = $this->inner->getPaymentSubMethods($paymentMethodEntity, $paymentValue, $context);
@@ -120,7 +120,7 @@ final class CachedPaymentSubMethodAdapter implements PaymentSubMethodPort
             }
         } catch (Throwable $e) {
             $this->logger->error('Could not store payment sub-methods in the cache', [
-                'exception' => $e->getMessage(),
+                'exception' => $e,
             ]);
         }
 

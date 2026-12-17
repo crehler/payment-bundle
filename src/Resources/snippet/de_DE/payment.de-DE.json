@@ -1,0 +1,45 @@
+{
+  "payment": {
+    "consent": {
+      "dataProcessingTitle": "Hinweis zur Verarbeitung personenbezogener Daten"
+    },
+    "changeMethod": {
+      "notEditable": "Diese Bestellung kann nicht mehr bearbeitet werden — die Zahlung ist bereits abgeschlossen oder in Bearbeitung.",
+      "stillPending": "Die Zahlung wird möglicherweise noch vom Zahlungsanbieter bestätigt. Bitte versuchen Sie es in %seconds% s erneut, um eine doppelte Belastung zu vermeiden."
+    },
+    "checkoutConfirmChangeLabel": "Bank ändern",
+    "checkoutConfirmSelectedLabel": "Ausgewählte Bank",
+    "checkoutConfirmCancelChangeLabel": "Bankwechsel abbrechen",
+    "checkPayment": {
+      "waitingText": "Warten auf Zahlungsbestätigung...",
+      "successText": "Die Zahlung wurde bestätigt",
+      "successSubtitle": "Vielen Dank! Ihre Bestellung ist bezahlt.",
+      "failText": "Die Wartezeit für die Zahlung ist abgelaufen",
+      "failSubtitle": "Wir haben die Zahlungsbestätigung nicht rechtzeitig erhalten.",
+      "declinedText": "Zahlung fehlgeschlagen",
+      "declinedSubtitle": "Ihre Zahlung wurde abgelehnt oder abgebrochen.",
+      "mismatchText": "Zahlung abgeschlossen, aber noch nicht verbucht",
+      "mismatchSubtitle": "Die Zahlung wurde beim Zahlungsanbieter abgeschlossen, vom Shop aber noch nicht verbucht. Bitte wenden Sie sich unter Angabe Ihrer Bestellnummer an den Kundenservice des Shops.",
+      "changePaymentMethod": "Andere Zahlungsart wählen und Zahlung wiederholen",
+      "redirectCountdown": "{1}Weiterleitung in %seconds% Sekunde...|]1,Inf[Weiterleitung in %seconds% Sekunden...",
+      "redirecting": "Weiterleitung..."
+    },
+    "transition": {
+      "title": "Weiterleitung zur Zahlung",
+      "subtitle": "Sie werden in Kürze auf eine sichere Zahlungsseite weitergeleitet",
+      "redirecting": "Weiterleitung...",
+      "help": "Schließen Sie diese Seite nicht. Sie werden automatisch zum Zahlungsanbieter weitergeleitet.",
+      "countdown": "Weiterleitung in",
+      "second": "Sekunde",
+      "seconds": "Sekunden",
+      "redirectingNow": "Weiterleitung...",
+      "redirectFailed": "Die Zahlung konnte nicht gestartet werden. Bitte kehren Sie zum Shop zurück und versuchen Sie es erneut oder wählen Sie eine andere Zahlungsart."
+    },
+    "subMethods": {
+      "loading": "Verfügbare Zahlungsoptionen werden geladen...",
+      "unavailable": "Diese Zahlungsart ist für diese Bestellung vorübergehend nicht verfügbar. Bitte wählen Sie eine andere.",
+      "required": "Wählen Sie eine der oben stehenden Optionen, um fortzufahren.",
+      "noScript": "Diese Zahlungsart erfordert aktiviertes JavaScript. Aktivieren Sie es oder wählen Sie eine andere Zahlungsart."
+    }
+  }
+}

@@ -1,0 +1,22 @@
+// Refund module palette (administration).
+// Variables only, no CSS output. Import with `@import "../../variables";` from the module's page/component SCSS.
+// Colours that exist in the administration design tokens (~scss/variables) are used from there instead
+// ($color-darkgray-200, $color-shopware-brand-900).
+
+$cr-payment-refund-text-color: #1A232C;
+$cr-payment-refund-muted-color: #8A9BAD;
+$cr-payment-refund-faint-color: #A6B3C2;
+
+$cr-payment-refund-border-color: #E4E9F0;
+$cr-payment-refund-divider-color: #EDF1F5;
+$cr-payment-refund-input-border-color: #D8E0EA;
+
+$cr-payment-refund-muted-bg: #EDF1F5;
+$cr-payment-refund-subtle-bg: #F4F7FA;
+
+$cr-payment-refund-primary-hover-color: #0A62CC;
+$cr-payment-refund-primary-shadow-color: rgba(8, 112, 255, .4);
+$cr-payment-refund-focus-ring-color: rgba(8, 112, 255, .12);
+
+// CREHLER partner trailer accent
+$cr-payment-refund-partner-color: #FF5C00;

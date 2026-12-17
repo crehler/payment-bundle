@@ -1,13 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @copyright 2026 Crehler Sp. z o.o.
  * @link https://crehler.com/
  * @license proprietary
  * support@crehler.com
  */
-
-declare(strict_types=1);
 
 namespace Crehler\PaymentBundle\Infrastructure\Struct;
 
@@ -33,6 +33,12 @@ use Shopware\Core\Framework\Struct\Struct;
  * payment with no channel picked in the shop. Tpay and PayU do (they show their own bank
  * list), ING does not — so this cannot be derived from $usesGatewayChannels, and the
  * storefront needs it to decide whether to block the order button.
+ *
+ * The remaining fields are sales-channel facts (provider config, gateway consent) and are
+ * filled only on sales-channel reads — Store API /payment-method, /context and the
+ * storefront pages — by PaymentMethodSalesChannelDataResolver. Null means "not resolved
+ * in this read" (admin/system context) or "does not apply to this method type":
+ * embedCardForm and cardFormPublicKey only for CARD, blikInputPosition only for BLIK.
  */
 final class PaymentMethodContractStruct extends Struct
 {
@@ -42,7 +48,31 @@ final class PaymentMethodContractStruct extends Struct
         public readonly PaymentType $type,
         public readonly bool $usesGatewayChannels,
         public readonly bool $requiresGatewayChannel = false,
+        public readonly ?ConsentStruct $consent = null,
+        public readonly ?bool $embedCardForm = null,
+        public readonly ?string $blikInputPosition = null,
+        public readonly ?int $waitingTimeMs = null,
+        public readonly ?string $cardFormPublicKey = null,
     ) {
+    }
+
+    public function withSalesChannelData(
+        ?ConsentStruct $consent,
+        ?bool $embedCardForm,
+        ?string $blikInputPosition,
+        int $waitingTimeMs,
+        ?string $cardFormPublicKey,
+    ): self {
+        return new self(
+            type: $this->type,
+            usesGatewayChannels: $this->usesGatewayChannels,
+            requiresGatewayChannel: $this->requiresGatewayChannel,
+            consent: $consent,
+            embedCardForm: $embedCardForm,
+            blikInputPosition: $blikInputPosition,
+            waitingTimeMs: $waitingTimeMs,
+            cardFormPublicKey: $cardFormPublicKey,
+        );
     }
 
     public function getApiAlias(): string

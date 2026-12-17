@@ -8,11 +8,19 @@
   "paths": {
     "/cr/payment/check": {
       "post": {
-        "tags": ["Crehler Payment", "Payment Status"],
+        "tags": [
+          "Store API",
+          "CrehlerPaymentBundle"
+        ],
         "summary": "Check payment status for an order",
         "description": "Checks the current payment status for a given order. The endpoint performs a two-tier lookup:\n1. Queries the payment gateway API directly for real-time status (if supported by the provider)\n2. Falls back to Shopware's order transaction state machine\n\nDesigned for polling: call every 3 seconds for up to 120 seconds after payment initiation. Stop polling when status=true (paid) or when both status=false and waiting=false (failed).",
         "operationId": "crehlerCheckPaymentStatus",
-        "security": [{ "ApiKey": [], "ContextToken": [] }],
+        "security": [
+          {
+            "ApiKey": [],
+            "ContextToken": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -49,11 +57,18 @@
         "properties": {
           "orderId": {
             "type": "string",
-            "format": "uuid",
-            "description": "UUID of the order to check payment status for."
+            "pattern": "^[0-9a-f]{32}$",
+            "description": "UUID of the order to check the payment status for. Must belong to the current customer (guests: the order of the guest session); otherwise 404."
+          },
+          "reconcile": {
+            "type": "boolean",
+            "default": false,
+            "description": "Send true only on the final poll (after the waiting window elapsed). The gateway is then asked for a paid-but-not-booked mismatch; ordinary polls read the shop state only. Must be a JSON boolean — strings are treated as false."
           }
         },
-        "required": ["orderId"]
+        "required": [
+          "orderId"
+        ]
       },
       "CheckPaymentStatusResponse": {
         "type": "object",
@@ -73,10 +88,22 @@
           },
           "apiAlias": {
             "type": "string",
-            "example": "cr_payment_check_status_response"
+            "enum": [
+              "cr_payment_check_status"
+            ]
+          },
+          "mismatch": {
+            "type": "boolean",
+            "description": "True when reconcile=true found the payment paid at the gateway but not yet booked in the shop (notification pending). Show a 'payment received, confirmation pending' message instead of an error; always false without reconcile."
           }
         },
-        "required": ["status", "waiting", "failed"]
+        "required": [
+          "status",
+          "waiting",
+          "failed",
+          "mismatch",
+          "apiAlias"
+        ]
       }
     }
   }

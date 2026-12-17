@@ -1,0 +1,112 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Crehler Payment Bundle - Reopen order payment",
+    "version": "1.0.0",
+    "description": "Store API endpoint that reopens an abandoned payment attempt (transaction in_progress) so the customer can change the payment method and pay again."
+  },
+  "paths": {
+    "/cr/payment/order/{orderId}/reopen": {
+      "post": {
+        "tags": ["Store API", "CrehlerPaymentBundle"],
+        "summary": "Reopen an abandoned in-progress payment of an order",
+        "description": "Core rejects POST /store-api/order/payment and POST /store-api/handle-payment while the order transaction is `in_progress` (customer left the gateway or the BLIK confirmation). This endpoint cancels such an attempt (fallback: reopen) so the order becomes editable again; then switch the method with POST /store-api/order/payment and pay with POST /store-api/handle-payment (BLIK: POST /cr/payment/blik/order/{orderId}).\n\nGuards: the order must belong to the logged-in customer (guests allowed) and to the current sales channel, otherwise 404. Only `in_progress` is touched; states that already allow a method change (open, cancelled, reminded, failed, chargeback, unconfirmed) return status=already_editable without any change; paid / authorized / refunded and other processed states answer 409 CREHLER_PAYMENT__PAYMENT_NOT_REOPENABLE.\n\nTime lock (double-payment guard): an `in_progress` attempt is cancelled only when the gateway confirms a failure / expiry, or once the confirmation window (`crPaymentContract.waitingTimeMs` of the method) has elapsed since the attempt started. Before that the answer is 409 CREHLER_PAYMENT__PAYMENT_STILL_PENDING with `errors[0].meta.parameters.retryAfterSeconds` — show the retry action after that time (or after POST /cr/payment/check with reconcile=true reports failed). When the gateway reports the payment as paid the answer is 409 CREHLER_PAYMENT__PAYMENT_NOT_REOPENABLE.\n\nCall it only when the customer explicitly chooses to retry.",
+        "operationId": "crehlerPaymentOrderReopen",
+        "security": [{ "ApiKey": [], "ContextToken": [] }],
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "description": "UUID of the order.",
+            "schema": { "type": "string", "pattern": "^[0-9a-f]{32}$" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The payment method of the order can be changed now.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CrehlerPaymentOrderReopen" }
+              }
+            }
+          },
+          "403": { "description": "Customer is not logged in (CHECKOUT__CUSTOMER_NOT_LOGGED_IN)." },
+          "404": { "description": "Order not found, not owned by the customer or from another sales channel (CREHLER_PAYMENT__ORDER_NOT_FOUND)." },
+          "409": {
+            "description": "CREHLER_PAYMENT__PAYMENT_NOT_REOPENABLE — the payment is already processed (paid, authorized, refunded, or paid at the gateway) and cannot be changed. CREHLER_PAYMENT__PAYMENT_STILL_PENDING — the gateway may still confirm the attempt; retry after errors[0].meta.parameters.retryAfterSeconds.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CrehlerPaymentOrderReopenConflict" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CrehlerPaymentOrderReopen": {
+        "type": "object",
+        "description": "Result of reopening the order payment.",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "description": "UUID of the order."
+          },
+          "status": {
+            "type": "string",
+            "enum": ["reopened", "already_editable"],
+            "description": "reopened — the in_progress transaction was cancelled/reopened; already_editable — the method could already be changed, nothing was touched."
+          },
+          "apiAlias": {
+            "type": "string",
+            "enum": ["cr_payment_order_reopen"]
+          }
+        },
+        "required": ["orderId", "status", "apiAlias"]
+      },
+      "CrehlerPaymentOrderReopenConflict": {
+        "type": "object",
+        "description": "Standard Store API error envelope of a refused reopen.",
+        "properties": {
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "status": { "type": "string", "enum": ["409"] },
+                "code": {
+                  "type": "string",
+                  "enum": ["CREHLER_PAYMENT__PAYMENT_NOT_REOPENABLE", "CREHLER_PAYMENT__PAYMENT_STILL_PENDING"]
+                },
+                "title": { "type": "string" },
+                "detail": { "type": "string" },
+                "meta": {
+                  "type": "object",
+                  "properties": {
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "orderId": { "type": "string", "pattern": "^[0-9a-f]{32}$" },
+                        "retryAfterSeconds": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "description": "Only for CREHLER_PAYMENT__PAYMENT_STILL_PENDING: seconds until the confirmation window elapses."
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "required": ["status", "code"]
+            }
+          }
+        },
+        "required": ["errors"]
+      }
+    }
+  }
+}

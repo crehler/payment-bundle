@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Shopware-6.6%20%7C%206.7-189EFF?logo=shopware&logoColor=white" alt="Shopware 6.6 | 6.7">
+  <img src="https://img.shields.io/badge/Shopware-6.7.1%2B-189EFF?logo=shopware&logoColor=white" alt="Shopware 6.7.1+">
   <img src="https://img.shields.io/badge/PHP-8.2%20–%208.5-777BB4?logo=php&logoColor=white" alt="PHP 8.2 – 8.5">
   <img src="https://img.shields.io/badge/wersja-6.0-success" alt="Wersja 6.0">
   <img src="https://img.shields.io/badge/by-CREHLER-ff5c00" alt="by CREHLER">

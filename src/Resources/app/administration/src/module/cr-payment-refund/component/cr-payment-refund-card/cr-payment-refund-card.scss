@@ -1,7 +1,10 @@
+@import "~scss/variables";
+@import "../../variables";
+
 // Shared tile chrome (used by summary + history tiles).
 .cr-refund-tile {
-    background: #fff;
-    border: 1px solid #E4E9F0;
+    background: $color-white;
+    border: 1px solid $cr-payment-refund-border-color;
     border-radius: 14px;
     box-shadow: 0 1px 2px rgba(26, 35, 44, .04), 0 8px 24px -16px rgba(26, 35, 44, .12);
     overflow: hidden;
@@ -13,7 +16,7 @@
         align-items: center;
         justify-content: space-between;
         padding: 22px 28px;
-        border-bottom: 1px solid #EDF1F5;
+        border-bottom: 1px solid $cr-payment-refund-divider-color;
     }
 
     &__title {
@@ -26,7 +29,7 @@
             font-size: 19px;
             font-weight: 700;
             letter-spacing: -0.02em;
-            color: #1A232C;
+            color: $cr-payment-refund-text-color;
         }
     }
 
@@ -54,7 +57,7 @@
 .cr-refund-fully {
     font-size: 13px;
     font-weight: 500;
-    color: #8A9BAD;
+    color: $cr-payment-refund-muted-color;
     display: flex;
     align-items: center;
     gap: 7px;
@@ -70,23 +73,23 @@
     font-size: 14px;
     font-weight: 600;
     font-family: inherit;
-    border: 1px solid #0870FF;
-    background: #0870FF;
-    color: #fff;
+    border: 1px solid $color-shopware-brand-900;
+    background: $color-shopware-brand-900;
+    color: $color-white;
     cursor: pointer;
-    box-shadow: 0 1px 3px rgba(8, 112, 255, .4);
+    box-shadow: 0 1px 3px $cr-payment-refund-primary-shadow-color;
     transition: all .15s ease;
 
     &:hover:not(:disabled) {
-        background: #0A62CC;
-        border-color: #0A62CC;
+        background: $cr-payment-refund-primary-hover-color;
+        border-color: $cr-payment-refund-primary-hover-color;
         box-shadow: 0 4px 14px -4px rgba(8, 112, 255, .5);
     }
 
     &:disabled {
-        border-color: #E4E9F0;
-        background: #EDF1F5;
-        color: #A6B3C2;
+        border-color: $cr-payment-refund-border-color;
+        background: $cr-payment-refund-muted-bg;
+        color: $cr-payment-refund-faint-color;
         cursor: not-allowed;
         box-shadow: none;
     }
@@ -97,17 +100,17 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 1px;
-    background: #EDF1F5;
+    background: $cr-payment-refund-divider-color;
 
     &__cell {
-        background: #fff;
+        background: $color-white;
         padding: 22px 28px;
     }
 
     &__label {
         font-size: 12px;
         font-weight: 600;
-        color: #8A9BAD;
+        color: $cr-payment-refund-muted-color;
         text-transform: uppercase;
         letter-spacing: 0.04em;
         margin-bottom: 8px;
@@ -118,9 +121,9 @@
         font-weight: 700;
         letter-spacing: -0.02em;
         font-variant-numeric: tabular-nums;
-        color: #1A232C;
+        color: $cr-payment-refund-text-color;
 
-        &--refunded { color: #0870FF; }
+        &--refunded { color: $color-shopware-brand-900; }
         &--done { color: #16A34A; }
     }
 }
@@ -132,7 +135,7 @@
     align-items: center;
     gap: 20px;
     padding: 20px 28px;
-    background: linear-gradient(105deg, #FFF6F0 0%, #FFFBF8 60%, #fff 100%);
+    background: linear-gradient(105deg, #FFF6F0 0%, #FFFBF8 60%, $color-white 100%);
     border-top: 1px solid #FCE6D6;
 
     &__bar {
@@ -141,7 +144,7 @@
         top: 0;
         bottom: 0;
         width: 4px;
-        background: linear-gradient(180deg, #FF5C00, #FF8A3D);
+        background: linear-gradient(180deg, $cr-payment-refund-partner-color, #FF8A3D);
     }
 
     &__icon {
@@ -152,7 +155,7 @@
         width: 56px;
         height: 56px;
         border-radius: 13px;
-        background: #fff;
+        background: $color-white;
         border: 1px solid #FCE0CC;
         box-shadow: 0 4px 14px -6px rgba(255, 92, 0, .35);
     }
@@ -175,17 +178,17 @@
         font-weight: 700;
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: #FF5C00;
+        color: $cr-payment-refund-partner-color;
     }
 
     &__lead {
         font-size: 14px;
         font-weight: 600;
-        color: #1A232C;
+        color: $cr-payment-refund-text-color;
         line-height: 1.5;
     }
 
-    &__accent { color: #FF5C00; }
+    &__accent { color: $cr-payment-refund-partner-color; }
 
     &__sub {
         font-size: 12.5px;
@@ -201,9 +204,9 @@
         gap: 6px;
         padding: 9px 15px;
         border-radius: 9px;
-        background: #fff;
+        background: $color-white;
         border: 1px solid #FCD3B5;
-        color: #FF5C00;
+        color: $cr-payment-refund-partner-color;
         font-size: 13px;
         font-weight: 600;
         text-decoration: none;

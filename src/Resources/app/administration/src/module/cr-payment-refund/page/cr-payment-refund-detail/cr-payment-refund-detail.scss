@@ -1,7 +1,9 @@
+@import "../../variables";
+
 .cr-refund-screen {
     min-height: 100%;
     font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
-    color: #1A232C;
+    color: $cr-payment-refund-text-color;
     -webkit-font-smoothing: antialiased;
     padding: 40px 24px 80px;
 
@@ -16,7 +18,7 @@
         text-align: center;
         margin-top: 26px;
         font-size: 12px;
-        color: #A6B3C2;
+        color: $cr-payment-refund-faint-color;
         font-weight: 500;
     }
 }

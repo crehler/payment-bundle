@@ -8,11 +8,19 @@
   "paths": {
     "/cr/payment/blik": {
       "post": {
-        "tags": ["Crehler Payment", "BLIK"],
+        "tags": [
+          "Store API",
+          "CrehlerPaymentBundle"
+        ],
         "summary": "Process the first BLIK payment attempt",
-        "description": "Processes a BLIK payment in a single call. This endpoint:\n1. Validates the BLIK code format (must be exactly 6 digits)\n2. Converts the current cart into an order\n3. Initiates payment processing with the BLIK code\n4. Returns the result with redirect URL or error\n\nIMPORTANT: Do NOT call /store-api/checkout/order before this endpoint — it creates the order automatically from the cart. The payment method must be set to BLIK in the context beforehand via PATCH /store-api/context.\n\nOn failure, the order is created with a failed transaction. To retry, use POST /cr/payment/blik/order/{orderId} with the returned orderId — it will create a new OrderTransaction on the existing order.",
+        "description": "Processes a BLIK payment in a single call. This endpoint:\n1. Validates the BLIK code format (must be exactly 6 digits)\n2. Switches the request context to the given BLIK paymentMethodId (must be an active Crehler BLIK method of the sales channel)\n3. Validates the checkout confirmation server-side, exactly like the core checkout: `tos` when core.cart.showTosCheckbox is enabled, `revocation` for digital goods, `consent` when the gateway consent of the method requires acceptance. Violations answer 400 in the standard Store API error envelope (pointers /tos, /revocation, /consent) and no order is created.\n4. Converts the current cart into an order (all scalar body fields except blikCode and hash are passed to the order validation and placement, e.g. customerComment, affiliateCode, campaignCode) and initiates payment with the BLIK code\n5. Returns the result. For Store API calls `redirectUrl` is the client-supplied finishUrl on success and errorUrl on failure after the order was created — show your own waiting view and poll POST /cr/payment/check (reconcile=true on the final poll). Without finishUrl the legacy Storefront waiting page URL is returned.\n\nIMPORTANT: Do NOT call /store-api/checkout/order before this endpoint — it creates the order automatically from the cart.\n\nOn failure after order creation the transaction is marked failed and orderId is returned. To retry, use POST /cr/payment/blik/order/{orderId}.",
         "operationId": "crehlerBlikPayment",
-        "security": [{ "ApiKey": [], "ContextToken": [] }],
+        "security": [
+          {
+            "ApiKey": [],
+            "ContextToken": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -35,21 +43,32 @@
             }
           },
           "400": {
-            "description": "Invalid BLIK code format or empty cart"
+            "description": "Checkout confirmation missing (tos / revocation / consent) — FRAMEWORK__CONSTRAINT_VIOLATION errors with source.pointer; or cart / payment method errors."
           },
           "403": {
             "description": "Customer is not logged in and guest checkout is not enabled"
+          },
+          "429": {
+            "description": "Too many BLIK attempts for this context token (rate limiter cr_blik_payment)."
           }
         }
       }
     },
     "/cr/payment/blik/order/{orderId}": {
       "post": {
-        "tags": ["Crehler Payment", "BLIK"],
+        "tags": [
+          "Store API",
+          "CrehlerPaymentBundle"
+        ],
         "summary": "Retry BLIK payment on an existing order",
         "description": "Retries a BLIK payment for an order whose previous transaction failed. This endpoint:\n1. Validates the BLIK code format (must be exactly 6 digits)\n2. Creates a NEW OrderTransaction on the existing order and marks it as the order's primary transaction\n3. Starts the new transaction in the OPEN state with empty custom fields (no leaking gateway ID from the previous attempt)\n4. Initiates payment processing with the new BLIK code\n5. Returns the result with redirect URL or error\n\nUse this endpoint when the first attempt via POST /cr/payment/blik returned success=true but the customer subsequently saw a rejected status from polling /cr/payment/check. Do NOT call this endpoint for the very first payment — use POST /cr/payment/blik instead, which converts the cart into an order.",
         "operationId": "crehlerBlikRetryPayment",
-        "security": [{ "ApiKey": [], "ContextToken": [] }],
+        "security": [
+          {
+            "ApiKey": [],
+            "ContextToken": []
+          }
+        ],
         "parameters": [
           {
             "name": "orderId",
@@ -58,7 +77,7 @@
             "description": "UUID of the order whose payment is being retried.",
             "schema": {
               "type": "string",
-              "format": "uuid"
+              "pattern": "^[0-9a-f]{32}$"
             }
           }
         ],
@@ -91,6 +110,9 @@
           },
           "404": {
             "description": "Order not found or does not belong to the customer"
+          },
+          "429": {
+            "description": "Too many BLIK attempts for this order (rate limiter cr_blik_payment)."
           }
         }
       }
@@ -104,8 +126,8 @@
         "properties": {
           "paymentMethodId": {
             "type": "string",
-            "format": "uuid",
-            "description": "UUID of the BLIK payment method."
+            "pattern": "^[0-9a-f]{32}$",
+            "description": "UUID of the BLIK payment method (active Crehler BLIK method of the sales channel). If omitted the payment method of the context is used (legacy)."
           },
           "blikCode": {
             "type": "string",
@@ -117,18 +139,63 @@
             "type": "string",
             "format": "uri",
             "nullable": true,
-            "description": "Custom URL the customer is redirected to after a successful payment. Headless clients (e.g. Nuxt storefronts that do not own /checkout/finish) should pass their own URL. If omitted, falls back to the Shopware-generated frontend.checkout.finish.page route.",
+            "description": "URL of the client page shown after the code was submitted (waiting view / success). Returned as redirectUrl for Store API calls and stored for the gateway return. If omitted, falls back to the Shopware frontend.checkout.finish.page route.",
             "example": "https://nuxt.example.com/checkout/success?orderId={orderId}"
           },
           "errorUrl": {
             "type": "string",
             "format": "uri",
             "nullable": true,
-            "description": "Custom URL the customer is redirected to after a failed payment. If omitted, falls back to the Shopware-generated frontend.checkout.finish.page route with paymentFailed=true.",
+            "description": "URL of the client page for a failed payment. Returned as redirectUrl for Store API calls when the payment fails after the order was created. If omitted, falls back to frontend.checkout.finish.page with paymentFailed=true.",
             "example": "https://nuxt.example.com/checkout/failed?orderId={orderId}"
+          },
+          "tos": {
+            "type": "boolean",
+            "description": "Terms of service accepted. Required (true) when core.cart.showTosCheckbox is enabled for the sales channel."
+          },
+          "revocation": {
+            "type": "boolean",
+            "description": "Revocation waiver accepted. Required when the cart contains digital products."
+          },
+          "consent": {
+            "type": "boolean",
+            "description": "Gateway consent (payment provider regulations) accepted. Required when the gateway consent of the method has requiresAcceptance=true."
+          },
+          "customerComment": {
+            "type": "string",
+            "description": "Customer comment stored on the order (same as core checkout/order)."
+          },
+          "affiliateCode": {
+            "type": "string",
+            "description": "Affiliate code stored on the order."
+          },
+          "campaignCode": {
+            "type": "string",
+            "description": "Campaign code stored on the order."
+          },
+          "customFields": {
+            "type": "object",
+            "description": "Order custom fields set after the order is created. Allow-listed: keys ^[A-Za-z][A-Za-z0-9_]{0,63}$ not starting with crehler_payment_, scalar values, strings up to 255 chars, max 20 fields — anything else is silently dropped.",
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "maxLength": 255
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            }
           }
         },
-        "required": ["paymentMethodId", "blikCode"]
+        "required": [
+          "paymentMethodId",
+          "blikCode"
+        ]
       },
       "BlikRetryPaymentRequest": {
         "type": "object",
@@ -144,16 +211,18 @@
             "type": "string",
             "format": "uri",
             "nullable": true,
-            "description": "Custom URL the customer is redirected to after a successful retry payment. If omitted, falls back to the Shopware-generated frontend.checkout.finish.page route."
+            "description": "URL of the client page shown after the code was submitted. Returned as redirectUrl for Store API calls. If omitted, falls back to frontend.checkout.finish.page."
           },
           "errorUrl": {
             "type": "string",
             "format": "uri",
             "nullable": true,
-            "description": "Custom URL the customer is redirected to after a failed retry payment. If omitted, falls back to the Shopware-generated frontend.checkout.finish.page route with paymentFailed=true."
+            "description": "URL of the client page for a failed retry. Returned as redirectUrl for Store API calls on failure. If omitted, falls back to frontend.checkout.finish.page with paymentFailed=true."
           }
         },
-        "required": ["blikCode"]
+        "required": [
+          "blikCode"
+        ]
       },
       "BlikPaymentResponse": {
         "type": "object",
@@ -166,7 +235,7 @@
           "redirectUrl": {
             "type": "string",
             "nullable": true,
-            "description": "URL to redirect the user to after successful payment initiation. May point to a BLIK authorization page or directly to the order finish page. Null on failure.",
+            "description": "Store API: the client finishUrl on success (fallback: Storefront BLIK waiting page when no finishUrl was sent), the client errorUrl on failure after the order was created, null when the request was rejected before an order existed. Storefront proxy: the handler URL (Storefront BLIK waiting page).",
             "example": "https://shop.example.com/payment/finalize-transaction?_sw_payment_token=eyJ..."
           },
           "error": {
@@ -177,16 +246,21 @@
           },
           "orderId": {
             "type": "string",
-            "format": "uuid",
+            "pattern": "^[0-9a-f]{32}$",
             "nullable": true,
-            "description": "UUID of the order. Present on both success and failure — use it to retry via POST /cr/payment/blik/order/{orderId} if the first attempt fails."
+            "description": "UUID of the order. Present once the order was created (success and failure) — use it to retry via POST /cr/payment/blik/order/{orderId} and to poll POST /cr/payment/check."
           },
           "apiAlias": {
             "type": "string",
-            "example": "cr_payment_blik_response"
+            "enum": [
+              "cr_payment_blik"
+            ]
           }
         },
-        "required": ["success"]
+        "required": [
+          "success",
+          "apiAlias"
+        ]
       }
     }
   }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @copyright 2026 Crehler Sp. z o.o.
  * @link https://crehler.com/
@@ -7,16 +9,16 @@
  * support@crehler.com
  */
 
-declare(strict_types=1);
-
 namespace Crehler\PaymentBundle\Infrastructure\StoreApi\PaymentSubMethods;
 
 use Crehler\PaymentBundle\Domain\Contract\PaymentSubMethodServicePort;
 use Crehler\PaymentBundle\Domain\Entity\PaymentMethod;
 use Crehler\PaymentBundle\Infrastructure\StoreApi\PaymentSubMethods\Abstract\AbstractPaymentSubMethodRoute;
 use Crehler\PaymentBundle\Infrastructure\Struct\PaymentSubMethod\{PaymentMethodCollection, PaymentSubMethodStruct};
+use Shopware\Core\Framework\Adapter\Cache\CacheTagCollector;
 use Shopware\Core\Framework\Plugin\Exception\DecorationPatternException;
 use Shopware\Core\Framework\Routing\RoutingException;
+use Shopware\Core\PlatformRequest;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
 use Symfony\Component\DependencyInjection\Attribute\{Autoconfigure, AutoconfigureTag};
 use Symfony\Component\HttpFoundation\Request;
@@ -27,9 +29,27 @@ use Symfony\Component\Routing\Attribute\Route;
 #[AutoconfigureTag('controller.service_arguments')]
 final class PaymentSubMethodRoute extends AbstractPaymentSubMethodRoute
 {
+    /**
+     * Tag on every cached channel list, for clearing all of them at once. Nothing invalidates it
+     * automatically: a gateway configuration change shows only after the caches expire.
+     */
+    public const ALL_TAG = 'cr-payment-sub-methods';
+
+    /**
+     * Shared TTL of the cached response, aligned with CachedPaymentSubMethodAdapter::TTL_SECONDS:
+     * gateway channel availability changes outside the shop and fires no event to invalidate on.
+     */
+    private const SHARED_MAX_AGE = 300;
+
     public function __construct(
         private PaymentSubMethodServicePort $paymentSubMethodPort,
+        private readonly CacheTagCollector $cacheTagCollector,
     ) {
+    }
+
+    public static function buildName(string $paymentId): string
+    {
+        return 'cr-payment-sub-methods-' . $paymentId;
     }
 
     public function getDecorated(): AbstractPaymentSubMethodRoute
@@ -40,11 +60,19 @@ final class PaymentSubMethodRoute extends AbstractPaymentSubMethodRoute
     #[Route(
         path: '/store-api/cr/payment-sub-methods/{paymentId}',
         name: 'store-api.cr.payment-sub-methods.get',
+        defaults: [
+            PlatformRequest::ATTRIBUTE_HTTP_CACHE => ['sharedMaxAge' => self::SHARED_MAX_AGE],
+        ],
         methods: ['GET']
     )]
     public function get(string $paymentId, Request $request, SalesChannelContext $context): PaymentSubMethodRouteResponse
     {
         $paymentValue = $this->requirePaymentValue($request);
+
+        // The list depends on the payment method and the gateway configuration only — never on
+        // the customer, the cart or the session. Variants (sales channel, language, currency) are
+        // separated by the cache key, see PaymentSubMethodCacheKeySubscriber.
+        $this->cacheTagCollector->addTag(self::buildName($paymentId), self::ALL_TAG);
 
         $paymentMethod = $this->paymentSubMethodPort->getPayment(
             paymentId: $paymentId,
@@ -58,6 +86,8 @@ final class PaymentSubMethodRoute extends AbstractPaymentSubMethodRoute
     #[Route(
         path: '/store-api/cr/payment-sub-methods',
         name: 'store-api.cr.payment-sub-methods.current',
+        // The payment method comes from the context token, which sw-cache-hash does not cover.
+        defaults: [PlatformRequest::ATTRIBUTE_NO_STORE => true],
         methods: ['GET']
     )]
     public function getCurrent(Request $request, SalesChannelContext $context): PaymentSubMethodRouteResponse

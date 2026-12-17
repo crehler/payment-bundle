@@ -14,6 +14,8 @@
    without that extension. #}
 {% set crPaymentWaiting = page.extensions[constant('Crehler\\PaymentBundle\\Infrastructure\\Struct\\CheckPaymentWaitingStruct::API_ALIAS')] %}
 
+{# redirectCountdown: plain-text templates (JS inserts them via textContent);
+   %count% only picks the plural form, %seconds% is replaced client-side. #}
 {% set checkPaymentOptions = {
      orderId: page.order.id,
      failUrl: path('frontend.cr.payment.change-method', { 'orderId': page.order.id }),
@@ -27,6 +29,12 @@
      subtitleDeclined: "payment.checkPayment.declinedSubtitle"|trans|sw_sanitize,
      textMismatch: "payment.checkPayment.mismatchText"|trans|sw_sanitize,
      subtitleMismatch: "payment.checkPayment.mismatchSubtitle"|trans|sw_sanitize,
+     redirectCountdown: {
+         1: "payment.checkPayment.redirectCountdown"|trans({ '%count%': 1 }),
+         2: "payment.checkPayment.redirectCountdown"|trans({ '%count%': 2 }),
+         3: "payment.checkPayment.redirectCountdown"|trans({ '%count%': 3 }),
+     },
+     textRedirecting: "payment.checkPayment.redirecting"|trans,
 } %}
 
 <div data-crehler-check-payment="true"

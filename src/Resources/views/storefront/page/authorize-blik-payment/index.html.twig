@@ -386,16 +386,16 @@
             <div class="blik-input-phase" data-blik-input-phase>
                 <img src="{{ asset('icons/blik.svg', '@CrehlerPaymentBundle') }}" alt="BLIK" class="blik-logo" onerror="this.style.display='none'">
 
-                <h1 class="blik-auth-title">{{ 'blik.code.title'|trans|default('Wprowadź kod BLIK') }}</h1>
-                <p class="blik-auth-subtitle">{{ 'blik.code.info'|trans|default('Kod znajdziesz w aplikacji mobilnej banku') }}</p>
+                <h1 class="blik-auth-title">{{ 'blik.code.title'|trans|sw_sanitize }}</h1>
+                <p class="blik-auth-subtitle">{{ 'blik.code.info'|trans|sw_sanitize }}</p>
 
                 <div class="blik-order-info">
                     <div class="blik-order-info-row">
-                        <span>{{ 'blik.waiting.order_number'|trans|default('Numer zamówienia') }}:</span>
+                        <span>{{ 'blik.waiting.order_number'|trans|sw_sanitize }}:</span>
                         <span class="blik-order-info-value">{{ orderTransaction.order.orderNumber }}</span>
                     </div>
                     <div class="blik-order-info-row">
-                        <span>{{ 'blik.waiting.amount'|trans|default('Kwota') }}:</span>
+                        <span>{{ 'blik.waiting.amount'|trans|sw_sanitize }}:</span>
                         <span class="blik-order-info-value">{{ orderTransaction.order.amountTotal|currency(orderTransaction.order.currency.isoCode) }}</span>
                     </div>
                 </div>
@@ -412,11 +412,11 @@
                 </div>
 
                 <button type="button" class="blik-submit-btn" data-blik-submit disabled>
-                    {{ 'blik.payment.submit'|trans|default('Zapłać') }}
+                    {{ 'blik.payment.submit'|trans|sw_sanitize }}
                 </button>
 
                 <p class="blik-code-hint">
-                    {{ 'blik.waiting.time'|trans|default('Masz 2 minuty na potwierdzenie płatności') }}
+                    {{ 'blik.waiting.time'|trans|sw_sanitize }}
                 </p>
 
                 <div class="blik-error-message" data-blik-error></div>
@@ -435,15 +435,15 @@
                     </div>
                 </div>
 
-                <h2 class="blik-auth-title">{{ 'blik.waiting.title'|trans|default('Potwierdź płatność w aplikacji') }}</h2>
-                <p class="blik-auth-subtitle">{{ 'blik.waiting.check.phone'|trans|default('Otwórz aplikację bankową i zaakceptuj płatność BLIK') }}</p>
+                <h2 class="blik-auth-title">{{ 'blik.waiting.title'|trans|sw_sanitize }}</h2>
+                <p class="blik-auth-subtitle">{{ 'blik.waiting.check.phone'|trans|sw_sanitize }}</p>
 
                 <div class="blik-timer">
                     <svg class="blik-timer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <circle cx="12" cy="12" r="10"></circle>
                         <polyline points="12 6 12 12 16 14"></polyline>
                     </svg>
-                    <span>{{ 'blik.waiting.timer'|trans|default('Oczekiwanie na potwierdzenie...') }}</span>
+                    <span>{{ 'blik.waiting.timer'|trans|sw_sanitize }}</span>
                 </div>
 
                 <div class="blik-progress">
@@ -451,11 +451,11 @@
                 </div>
 
                 <p class="blik-help-text">
-                    {{ 'blik.waiting.help'|trans|default('Nie zamykaj tej strony. Płatność zostanie automatycznie potwierdzona.') }}
+                    {{ 'blik.waiting.help'|trans|sw_sanitize }}
                 </p>
 
                 <a href="{{ options.failUrl }}" class="blik-edit-btn">
-                    {{ 'blik.payment.edit'|trans|default('Zmień metodę płatności') }}
+                    {{ 'blik.payment.edit'|trans|sw_sanitize }}
                 </a>
             </div>
         </div>
@@ -496,7 +496,7 @@
             if (code.length !== 6) return;
 
             submitBtn.disabled = true;
-            submitBtn.textContent = '{{ "blik.payment.processing"|trans|default("Przetwarzanie...") }}';
+            submitBtn.textContent = '{{ "blik.payment.processing"|trans|e('js') }}';
             errorEl.classList.remove('is-visible');
 
             try {
@@ -520,13 +520,13 @@
                     waitingPhase.classList.add('is-visible');
                     startStatusCheck();
                 } else {
-                    throw new Error(result.message || '{{ "blik.failed"|trans|default("Płatność nie powiodła się") }}');
+                    throw new Error(result.message || '{{ "blik.failed"|trans|e('js') }}');
                 }
             } catch (error) {
                 errorEl.textContent = error.message;
                 errorEl.classList.add('is-visible');
                 submitBtn.disabled = false;
-                submitBtn.textContent = '{{ "blik.payment.submit"|trans|default("Zapłać") }}';
+                submitBtn.textContent = '{{ "blik.payment.submit"|trans|e('js') }}';
             }
         });
 

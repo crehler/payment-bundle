@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @copyright 2026 Crehler Sp. z o.o.
  * @link https://crehler.com/
@@ -7,18 +9,16 @@
  * support@crehler.com
  */
 
-declare(strict_types=1);
-
 namespace Crehler\PaymentBundle\Infrastructure\Subscriber;
 
 use Crehler\PaymentBundle\Application\Port\Driven\CardFormTemplateProviderPort;
 use Crehler\PaymentBundle\Domain\Enum\PaymentType;
 use Crehler\PaymentBundle\Infrastructure\Configuration\PaymentBundleConfigService;
-use Crehler\PaymentBundle\Infrastructure\Port\ConsentProvider;
+use Crehler\PaymentBundle\Infrastructure\Consent\GatewayConsentResolver;
 use Crehler\PaymentBundle\Infrastructure\Resolver\PaymentMethodContractResolver;
 use Crehler\PaymentBundle\Infrastructure\StoreApi\CustomerSavedCard\Abstract\AbstractSavedCardTokenRoute;
 use Crehler\PaymentBundle\Infrastructure\StoreApi\CustomerSavedCard\RouteSavedCardTokenRoute;
-use Crehler\PaymentBundle\Infrastructure\Struct\{CheckoutConfirmPageExtensionStruct, ConsentStruct};
+use Crehler\PaymentBundle\Infrastructure\Struct\CheckoutConfirmPageExtensionStruct;
 use Shopware\Core\Checkout\Payment\PaymentMethodEntity;
 use Shopware\Core\Framework\Struct\Collection;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
@@ -41,8 +41,7 @@ final readonly class CheckoutConfirmPageLoadedSubscriber implements EventSubscri
         private AbstractSavedCardTokenRoute $cardTokenRoute,
         private PaymentBundleConfigService $bundleConfigService,
         private PaymentMethodContractResolver $contractResolver,
-        #[AutowireIterator(ConsentProvider::class)]
-        private iterable $consentProviders,
+        private GatewayConsentResolver $consentResolver,
         #[AutowireIterator(CardFormTemplateProviderPort::class)]
         private iterable $cardFormTemplateProviders,
     ) {
@@ -76,11 +75,8 @@ final readonly class CheckoutConfirmPageLoadedSubscriber implements EventSubscri
         // Determine payment type based on handler
         $checkoutExtension = $this->createCheckoutExtension(paymentMethod: $currentPaymentMethod);
 
-        // Get consent from providers for current payment method
-        $consent = $this->getConsentForPaymentMethod(
-            paymentMethod: $currentPaymentMethod,
-            context: $context
-        );
+        // Same source as crPaymentContract.consent in the Store API (GatewayConsentResolver)
+        $consent = $this->consentResolver->resolve($currentPaymentMethod, $context);
 
         if ($consent !== null) {
             $checkoutExtension = $checkoutExtension->withConsent($consent);
@@ -133,19 +129,6 @@ final readonly class CheckoutConfirmPageLoadedSubscriber implements EventSubscri
         foreach ($this->cardFormTemplateProviders as $provider) {
             if ($provider->supports($handlerIdentifier)) {
                 return $provider->getTemplate();
-            }
-        }
-
-        return null;
-    }
-
-    private function getConsentForPaymentMethod(
-        PaymentMethodEntity $paymentMethod,
-        SalesChannelContext $context,
-    ): ?ConsentStruct {
-        foreach ($this->consentProviders as $provider) {
-            if ($provider->supportsPaymentMethod($paymentMethod)) {
-                return $provider->getConsent($paymentMethod, $context);
             }
         }
 

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @copyright 2026 Crehler Sp. z o.o.
  * @link https://crehler.com/
@@ -7,11 +9,10 @@
  * support@crehler.com
  */
 
-declare(strict_types=1);
-
 namespace Crehler\PaymentBundle\Infrastructure\Storefront\Blik;
 
 use Crehler\PaymentBundle\Infrastructure\StoreApi\Blik\Abstract\AbstractBlikPaymentRoute;
+use Shopware\Core\Framework\Validation\Exception\ConstraintViolationException;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
 use Shopware\Storefront\Controller\StorefrontController;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
@@ -38,7 +39,18 @@ class BlikPaymentRouteProxy extends StorefrontController
     )]
     public function load(Request $request, SalesChannelContext $salesChannelContext): JsonResponse
     {
-        $response = $this->route->pay($request, $salesChannelContext);
+        try {
+            $response = $this->route->pay($request, $salesChannelContext);
+        } catch (ConstraintViolationException) {
+            // tos / revocation / gateway consent not confirmed. The plugin JS runs the form's
+            // native validation first, so this is only reached by a stale script or tampering;
+            // no order has been created at this point.
+            return new JsonResponse([
+                'redirect' => false,
+                'message' => $this->trans('blik.error.processing'),
+            ]);
+        }
+
         $blikPayment = $response->getBlikPayment();
 
         if ($blikPayment->success && $blikPayment->redirectUrl !== null) {
@@ -62,7 +74,7 @@ class BlikPaymentRouteProxy extends StorefrontController
 
         return new JsonResponse([
             'redirect' => false,
-            'message' => $blikPayment->error ?? 'Wystąpił błąd podczas przetwarzania płatności BLIK',
+            'message' => $blikPayment->error ?? $this->trans('blik.error.processing'),
         ]);
     }
 }

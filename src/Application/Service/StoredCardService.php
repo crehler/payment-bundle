@@ -1,13 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @copyright 2026 Crehler Sp. z o.o.
  * @link https://crehler.com/
  * @license proprietary
  * support@crehler.com
  */
-
-declare(strict_types=1);
 
 namespace Crehler\PaymentBundle\Application\Service;
 
@@ -166,7 +166,7 @@ final class StoredCardService
 
     public function findById(string $id, Context $context): ?StoredCardEntity
     {
-        return $this->crehlerPaymentStoredCardRepository->search(new Criteria([$id]), $context)->first();
+        return $this->crehlerPaymentStoredCardRepository->search(new Criteria([$id]), $context)->getEntities()->first();
     }
 
     /**
@@ -419,7 +419,7 @@ final class StoredCardService
             return $this->cachedKey;
         } catch (Throwable $e) {
             $this->logger->error('StoredCard: failed to read card encryption key', [
-                'exception' => $e->getMessage(),
+                'exception' => $e,
             ]);
 
             return null;
@@ -471,7 +471,7 @@ final class StoredCardService
             ])
         );
 
-        return $this->crehlerPaymentStoredCardRepository->search($criteria, $context)->first();
+        return $this->crehlerPaymentStoredCardRepository->search($criteria, $context)->getEntities()->first();
     }
 
     private function filterExpiredCards(StoredCardCollection $cards): StoredCardCollection

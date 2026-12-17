@@ -1,13 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @copyright 2026 Crehler Sp. z o.o.
  * @link https://crehler.com/
  * @license proprietary
  * support@crehler.com
  */
-
-declare(strict_types=1);
 
 namespace Crehler\PaymentBundle\Infrastructure\StoreApi\CustomerSubMethods;
 
@@ -17,6 +17,7 @@ use Crehler\PaymentBundle\Infrastructure\StoreApi\CustomerSubMethods\Abstract\Ab
 use Crehler\PaymentBundle\Infrastructure\Struct\PaymentSubMethod\PaymentCustomerSubMethodStruct;
 use Shopware\Core\Checkout\Payment\PaymentMethodEntity;
 use Shopware\Core\Framework\Plugin\Exception\DecorationPatternException;
+use Shopware\Core\PlatformRequest;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Attribute\Route;
@@ -48,7 +49,12 @@ class CustomerPaymentSubMethodRoute extends AbstractCustomerPaymentSubMethodRout
         path: '/store-api/customer/cr/payment-sub-method',
         name: 'store-api.customer.cr.payment-sub-method.get',
         methods: ['GET'],
-        defaults: ['_loginRequired' => true, '_loginRequiredAllowGuest' => true]
+        defaults: [
+            '_loginRequired' => true,
+            '_loginRequiredAllowGuest' => true,
+            // Session and customer account data — never cached.
+            PlatformRequest::ATTRIBUTE_NO_STORE => true,
+        ]
     )]
     public function get(PaymentMethodEntity $paymentMethodEntity, SalesChannelContext $context): PaymentCustomerSubMethodsRouteResponse
     {

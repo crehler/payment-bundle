@@ -14,7 +14,6 @@
         "footer": "CREHLER · Moduł zwrotów płatności dla Shopware 6",
         "detail": {
             "errorLoading": "Nie udało się pobrać danych zwrotów. Spróbuj ponownie później.",
-            "noCapture": "Brak rozliczenia (capture) dla tej transakcji. Zwroty będą dostępne po zaksięgowaniu płatności.",
             "noCaptureTitle": "Brak rozliczenia (capture) dla tej transakcji",
             "noCaptureText": "Zwroty będą dostępne po zaksięgowaniu płatności.",
             "notSupportedTitle": "Ta metoda płatności nie obsługuje zwrotów",

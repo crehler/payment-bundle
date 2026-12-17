@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @copyright 2026 Crehler Sp. z o.o.
  * @link https://crehler.com/
@@ -7,11 +9,10 @@
  * support@crehler.com
  */
 
-declare(strict_types=1);
-
 namespace Crehler\PaymentBundle\Infrastructure\Storefront\PaymentTransition;
 
 use Crehler\PaymentBundle\Shared\UrlSigner;
+use Shopware\Core\PlatformRequest;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
 use Shopware\Storefront\Controller\StorefrontController;
 use Shopware\Storefront\Page\Checkout\Finish\CheckoutFinishPageLoader;
@@ -34,6 +35,8 @@ final class PaymentTransitionController extends StorefrontController
     #[Route(
         path: '/cr/payment/transition',
         name: 'frontend.cr.payment.transition',
+        // Renders a specific order behind a signed URL — never cached.
+        defaults: [PlatformRequest::ATTRIBUTE_NO_STORE => true],
         methods: ['GET']
     )]
     public function transitionPage(Request $request, SalesChannelContext $context): Response

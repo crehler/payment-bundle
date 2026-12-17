@@ -1,13 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @copyright 2026 Crehler Sp. z o.o.
  * @link https://crehler.com/
  * @license proprietary
  * support@crehler.com
  */
-
-declare(strict_types=1);
 
 namespace Crehler\PaymentBundle\Infrastructure\Handler;
 
@@ -388,7 +388,7 @@ abstract class AbstractPaymentMethodHandler extends AbstractPaymentHandler
                 context: $context
             );
 
-            $blikCode = $request->get('blikCode');
+            $blikCode = $request->request->get('blikCode');
 
             // 'separate' input position: the code field is never rendered in checkout, so
             // there is nothing to authorize yet. Send the customer straight to the bundle's

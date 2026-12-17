@@ -1,13 +1,11 @@
 {
     "blik": {
         "code": {
-            "placeholder": "Enter BLIK code",
             "title": "Enter BLIK code",
             "info": "You can find the BLIK code in your bank's mobile app"
         },
         "payment": {
             "edit": "Change payment method",
-            "label": "BLIK Payment",
             "submit": "Pay",
             "processing": "Processing..."
         },
@@ -18,13 +16,16 @@
             },
             "timer": "Waiting for confirmation...",
             "help": "Don't close this page. Payment will be automatically confirmed after you accept it in your banking app.",
-            "instruction": "Please confirm the payment in your banking application",
             "order_number": "Order number",
             "amount": "Amount to pay",
-            "time": "You have 2 minutes to confirm the payment",
-            "back_to_shop": "Back to shop"
+            "time": "You have 2 minutes to confirm the payment"
         },
         "success": "Payment completed successfully! Redirecting...",
-        "failed": "Payment failed"
+        "failed": "Payment failed",
+        "error": {
+            "invalidCode": "The BLIK code must be 6 digits long",
+            "processing": "An error occurred while processing the BLIK payment",
+            "network": "Connection error. Please try again."
+        }
     }
 }

@@ -1,13 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @copyright 2026 Crehler Sp. z o.o.
  * @link https://crehler.com/
  * @license proprietary
  * support@crehler.com
  */
-
-declare(strict_types=1);
 
 namespace Crehler\PaymentBundle\Infrastructure\StoreApi\Blik;
 
@@ -35,6 +35,7 @@ final class BlikRetryPaymentRoute extends AbstractBlikRetryPaymentRoute
         private readonly BlikRetryPaymentService $blikRetryPaymentService,
         private readonly RateLimiter $rateLimiter,
         private readonly EnhancedLogger $logger,
+        private readonly BlikStoreApiRedirectResolver $redirectResolver,
     ) {
     }
 
@@ -84,11 +85,14 @@ final class BlikRetryPaymentRoute extends AbstractBlikRetryPaymentRoute
             $responseDTO = $this->blikRetryPaymentService->process(requestDTO: $requestDTO);
 
             if (!$responseDTO->success) {
-                $this->logger->error($responseDTO->errorMessage ?? 'BLIK retry failed');
+                $this->logger->error($responseDTO->errorMessage ?? 'BLIK retry failed', [
+                    'orderId' => $orderId,
+                ]);
 
                 return new BlikPaymentRouteResponse(
                     new BlikPaymentStruct(
                         success: false,
+                        redirectUrl: $this->redirectResolver->resolve($request, false, null, $finishUrl, $errorUrl),
                         error: $responseDTO->errorMessage,
                         orderId: $responseDTO->orderId,
                     ),
@@ -98,7 +102,13 @@ final class BlikRetryPaymentRoute extends AbstractBlikRetryPaymentRoute
             return new BlikPaymentRouteResponse(
                 new BlikPaymentStruct(
                     success: true,
-                    redirectUrl: $responseDTO->redirectUrl,
+                    redirectUrl: $this->redirectResolver->resolve(
+                        $request,
+                        true,
+                        $responseDTO->redirectUrl,
+                        $finishUrl,
+                        $errorUrl,
+                    ),
                     orderId: $responseDTO->orderId,
                 ),
             );

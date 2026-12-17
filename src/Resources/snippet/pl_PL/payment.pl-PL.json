@@ -5,7 +5,8 @@
       "readMore": "Więcej"
     },
     "changeMethod": {
-      "notEditable": "Tego zamówienia nie można już edytować — płatność została zakończona lub jest w toku."
+      "notEditable": "Tego zamówienia nie można już edytować — płatność została zakończona lub jest w toku.",
+      "stillPending": "Płatność może być jeszcze potwierdzana przez operatora płatności. Spróbuj ponownie za %seconds% s — unikniesz podwójnego obciążenia."
     },
     "checkoutConfirmChangeLabel": "Zmień bank",
     "checkoutConfirmSelectedLabel": "Wybrany bank",
@@ -20,7 +21,9 @@
       "declinedSubtitle": "Twoja płatność została odrzucona lub anulowana.",
       "mismatchText": "Płatność zrealizowana, ale niezaksięgowana",
       "mismatchSubtitle": "Płatność została zrealizowana w bramce, ale sklep jeszcze jej nie zaksięgował. Skontaktuj się z obsługą sklepu, podając numer zamówienia.",
-      "changePaymentMethod": "Wybierz inną metodę i ponów płatność"
+      "changePaymentMethod": "Wybierz inną metodę i ponów płatność",
+      "redirectCountdown": "{1}Przekierowanie za %seconds% sekundę...|[2,4]Przekierowanie za %seconds% sekundy...|[5,Inf[Przekierowanie za %seconds% sekund...",
+      "redirecting": "Przekierowanie..."
     },
     "transition": {
       "title": "Przekierowanie do płatności",

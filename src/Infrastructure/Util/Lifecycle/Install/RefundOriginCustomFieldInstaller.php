@@ -1,13 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @copyright 2026 Crehler Sp. z o.o.
  * @link https://crehler.com/
  * @license proprietary
  * support@crehler.com
  */
-
-declare(strict_types=1);
 
 namespace Crehler\PaymentBundle\Infrastructure\Util\Lifecycle\Install;
 
@@ -107,7 +107,7 @@ final class RefundOriginCustomFieldInstaller implements InstallInterface, Update
         $criteria->addFilter(new EqualsFilter('name', CustomFieldsEnum::CUSTOM_FIELD_SET_REFUND->value));
         $criteria->addAssociations(['relations']);
 
-        $customFieldSet = $this->customFieldSetRepository->search($criteria, $context)->first();
+        $customFieldSet = $this->customFieldSetRepository->search($criteria, $context)->getEntities()->first();
 
         if ($customFieldSet instanceof CustomFieldSetEntity) {
             return $customFieldSet;
@@ -130,7 +130,7 @@ final class RefundOriginCustomFieldInstaller implements InstallInterface, Update
         $refetchCriteria = new Criteria();
         $refetchCriteria->addFilter(new EqualsFilter('name', CustomFieldsEnum::CUSTOM_FIELD_SET_REFUND->value));
 
-        $created = $this->customFieldSetRepository->search($refetchCriteria, $context)->first();
+        $created = $this->customFieldSetRepository->search($refetchCriteria, $context)->getEntities()->first();
 
         if (!$created instanceof CustomFieldSetEntity) {
             throw new RuntimeException('Failed to read back the just-created ' . CustomFieldsEnum::CUSTOM_FIELD_SET_REFUND->value . ' custom field set.');

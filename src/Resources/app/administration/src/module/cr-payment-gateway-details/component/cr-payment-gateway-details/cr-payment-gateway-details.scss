@@ -1,3 +1,5 @@
+@import "~scss/variables";
+
 // "Szczegóły płatności (bramka)" — CREHLER design-system styling (values mirror the
 // admin-modules design tokens: gray-900 #14233A text, gray-500 #8E9AA6 muted,
 // gray-200 #E4E9EE / gray-300 #D1D9E0 borders, blue-500 #189EFF info, crehler-500
@@ -27,7 +29,7 @@
 
 .cr-gw {
     --cr-text: #14233A;
-    --cr-body: #52667A;
+    --cr-body: #{$color-darkgray-200};
     --cr-muted: #8E9AA6;
     --cr-border: #E4E9EE;
     --cr-border-strong: #D1D9E0;
@@ -101,7 +103,7 @@
     &__badge--success { background: #E8F8F0; color: #0C6B38; }
     &__badge--warning { background: #FFF6E6; color: #B57100; }
     &__badge--danger  { background: #FDECEF; color: #94162F; }
-    &__badge--neutral { background: #F1F4F7; color: #52667A; }
+    &__badge--neutral { background: #F1F4F7; color: $color-darkgray-200; }
 
     // id + copy
     &__id { display: flex; align-items: center; gap: 10px; min-width: 0; }

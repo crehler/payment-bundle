@@ -1,0 +1,15 @@
+{
+    "cr-payment-config": {
+        "test": {
+            "buttonLive": "Produktions-Zugangsdaten testen",
+            "buttonSandbox": "Sandbox-Zugangsdaten testen",
+            "success": "Die Verbindung zum Zahlungsanbieter funktioniert — die Zugangsdaten sind gültig.",
+            "error": "Verbindung zum Zahlungsanbieter fehlgeschlagen. Bitte die Zugangsdaten prüfen."
+        },
+        "validityTime": {
+            "hours": "Stunden",
+            "minutes": "Minuten",
+            "seconds": "Sekunden"
+        }
+    }
+}

@@ -1,13 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @copyright 2026 Crehler Sp. z o.o.
  * @link https://crehler.com/
  * @license proprietary
  * support@crehler.com
  */
-
-declare(strict_types=1);
 
 namespace Crehler\PaymentBundle\Infrastructure\Util;
 
@@ -29,7 +29,10 @@ final readonly class PaymentMethodDataMapper
     ) {
     }
 
-    public function map(array $methods, array $identifiers, string $pluginId, ?string $ruleId, Context $context): array
+    /**
+     * @param array<string, string> $assignedRuleIds
+     */
+    public function map(array $methods, array $identifiers, string $pluginId, ?string $ruleId, Context $context, array $assignedRuleIds = []): array
     {
         $defaultLanguage = $this->getDefaultLanguage($context);
         $upsertData = [];
@@ -51,7 +54,7 @@ final readonly class PaymentMethodDataMapper
                 'translations' => [],
                 'pluginId' => $pluginId,
                 'afterOrderEnabled' => $method->afterOrderEnabled,
-                'availabilityRuleId' => $ruleId,
+                'availabilityRuleId' => $assignedRuleIds[$method->technicalName] ?? $ruleId,
                 'technicalName' => $method->technicalName,
             ];
 
@@ -88,7 +91,7 @@ final readonly class PaymentMethodDataMapper
         $criteria = new Criteria([Defaults::LANGUAGE_SYSTEM]);
         $criteria->addAssociation('locale');
 
-        return $this->languageRepository->search($criteria, $context)
+        return $this->languageRepository->search($criteria, $context)->getEntities()
             ->first()
             ->getLocale()
             ->getCode();

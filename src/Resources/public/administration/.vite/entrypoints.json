@@ -3,11 +3,11 @@
   "entryPoints": {
     "crehler-payment-bundle": {
       "css": [
-        "/bundles/crehlerpayment/administration/css/crehler-payment-bundle.css"
+        "/bundles/crehlerpayment/administration/assets/crehler-payment-bundle-ngBC4eRf.css"
       ],
       "dynamic": [],
       "js": [
-        "/bundles/crehlerpayment/administration/js/crehler-payment-bundle.js"
+        "/bundles/crehlerpayment/administration/assets/crehler-payment-bundle-dRH9c1vV.js"
       ],
       "legacy": false,
       "preload": []
@@ -16,10 +16,10 @@
   "legacy": false,
   "metadatas": {},
   "version": [
-    "7.0.4",
+    "7.1.0",
     7,
-    0,
-    4
+    1,
+    0
   ],
   "viteServer": null
 }

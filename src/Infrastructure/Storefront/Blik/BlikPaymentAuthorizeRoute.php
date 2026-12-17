@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @copyright 2026 Crehler Sp. z o.o.
  * @link https://crehler.com/
@@ -7,14 +9,13 @@
  * support@crehler.com
  */
 
-declare(strict_types=1);
-
 namespace Crehler\PaymentBundle\Infrastructure\Storefront\Blik;
 
 use Crehler\PaymentBundle\Application\Service\BlikAuthorizeService;
 use Crehler\PaymentBundle\Application\Service\Security\OrderOwnershipGuard;
 use Crehler\PaymentBundle\Infrastructure\Configuration\PaymentBundleConfigService;
 use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionEntity;
+use Shopware\Core\PlatformRequest;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
 use Shopware\Storefront\Controller\StorefrontController;
 use Shopware\Storefront\Page\Checkout\Confirm\CheckoutConfirmPageLoader;
@@ -40,6 +41,8 @@ final class BlikPaymentAuthorizeRoute extends StorefrontController
     #[Route(
         path: '/cr/blik/authorize',
         name: 'frontend.cr.blik.authorize',
+        // Per-transaction BLIK state of the customer's order — never cached.
+        defaults: [PlatformRequest::ATTRIBUTE_NO_STORE => true],
         methods: ['GET']
     )]
     public function handle(Request $request, SalesChannelContext $salesChannelContext): Response

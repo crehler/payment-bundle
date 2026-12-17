@@ -89,7 +89,7 @@ describe('Payment Submethods Tests', () => {
 
         try {
             const response = await client.getPaymentSubMethods(bankPaymentMethod.id, paymentValue);
-            const submethods = response?.elements || [];
+            const submethods = (Array.isArray(response) ? response : []);
 
             expect(response).toBeDefined();
             expect(Array.isArray(submethods)).toBe(true);
@@ -146,7 +146,7 @@ describe('Payment Submethods Tests', () => {
 
         try {
             const response = await client.getCurrentPaymentSubMethods(paymentValue);
-            const submethods = response?.elements || [];
+            const submethods = (Array.isArray(response) ? response : []);
 
             expect(response).toBeDefined();
 
@@ -189,7 +189,7 @@ describe('Payment Submethods Tests', () => {
 
         try {
             const response = await client.getPaymentSubMethods(cardPaymentMethod.id, 10000);
-            const submethods = response?.elements || [];
+            const submethods = (Array.isArray(response) ? response : []);
 
             // Should be empty or throw - both acceptable
             printResponse(200, {
@@ -232,8 +232,8 @@ describe('Payment Submethods Tests', () => {
             const smallResponse = await client.getPaymentSubMethods(bankPaymentMethod.id, smallValue);
             const largeResponse = await client.getPaymentSubMethods(bankPaymentMethod.id, largeValue);
 
-            const smallCount = smallResponse?.elements?.length || 0;
-            const largeCount = largeResponse?.elements?.length || 0;
+            const smallCount = (Array.isArray(smallResponse) ? smallResponse.length : 0);
+            const largeCount = (Array.isArray(largeResponse) ? largeResponse.length : 0);
 
             printResponse(200, {
                 'Dla 1 PLN': `${smallCount} submetod`,

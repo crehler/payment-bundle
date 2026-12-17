@@ -41,3 +41,4 @@ Thumbs.db
 # Local agent/session dirs
 .claude/
 .creon/
+/var/

@@ -1,13 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @copyright 2026 Crehler Sp. z o.o.
  * @link https://crehler.com/
  * @license proprietary
  * support@crehler.com
  */
-
-declare(strict_types=1);
 
 namespace Crehler\PaymentBundle\Domain\ValueObjects;
 
@@ -19,6 +19,7 @@ namespace Crehler\PaymentBundle\Domain\ValueObjects;
 enum TransactionStateTransition
 {
     case PAID;
+    case PAID_PARTIALLY;
 
     /**
      * Gateway refused the payment. This — not CANCELLED — is what a provider maps a

@@ -66,7 +66,7 @@ describe('Customer Payment Preferences Tests', () => {
             // Get submethods for this payment method
             try {
                 const subResponse = await client.getPaymentSubMethods(bankPaymentMethod.id, 10000);
-                availableSubmethods = subResponse?.elements || [];
+                availableSubmethods = (Array.isArray(subResponse) ? subResponse : []);
                 printInfo(`Dostępne submetody: ${availableSubmethods.length}`);
             } catch {
                 printWarning('Nie udało się pobrać submetod');

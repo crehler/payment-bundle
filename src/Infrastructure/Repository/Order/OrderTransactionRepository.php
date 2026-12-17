@@ -1,13 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @copyright 2026 Crehler Sp. z o.o.
  * @link https://crehler.com/
  * @license proprietary
  * support@crehler.com
  */
-
-declare(strict_types=1);
 
 namespace Crehler\PaymentBundle\Infrastructure\Repository\Order;
 
@@ -59,7 +59,7 @@ final readonly class OrderTransactionRepository implements OrderTransactionRepos
         $criteria->addAssociation('stateMachineState');
         $criteria->addFilter(new EqualsFilter('id', $orderTransactionId));
 
-        $orderTransaction = $this->orderTransactionRepository->search($criteria, $context)->first();
+        $orderTransaction = $this->orderTransactionRepository->search($criteria, $context)->getEntities()->first();
 
         if ($orderTransaction === null) {
             throw new OrderTransactionNotFoundException();
@@ -86,7 +86,7 @@ final readonly class OrderTransactionRepository implements OrderTransactionRepos
 
         $criteria->addFilter(new EqualsFilter('id', $orderTransactionId));
 
-        $orderTransaction = $this->orderTransactionRepository->search($criteria, $context)->first();
+        $orderTransaction = $this->orderTransactionRepository->search($criteria, $context)->getEntities()->first();
 
         if ($orderTransaction === null) {
             throw new OrderTransactionNotFoundException();
@@ -169,7 +169,7 @@ final readonly class OrderTransactionRepository implements OrderTransactionRepos
         );
 
         $created = $this->orderTransactionRepository
-            ->search(new Criteria([$newTransactionId]), $context)
+            ->search(new Criteria([$newTransactionId]), $context)->getEntities()
             ->first();
 
         if ($created === null) {
@@ -199,7 +199,7 @@ final readonly class OrderTransactionRepository implements OrderTransactionRepos
         $criteria->addSorting(new FieldSorting('createdAt', FieldSorting::DESCENDING));
         $criteria->setLimit(1);
 
-        $orderTransaction = $this->orderTransactionRepository->search($criteria, $context)->first();
+        $orderTransaction = $this->orderTransactionRepository->search($criteria, $context)->getEntities()->first();
 
         return $orderTransaction instanceof OrderTransactionEntity ? $orderTransaction : null;
     }
@@ -228,7 +228,7 @@ final readonly class OrderTransactionRepository implements OrderTransactionRepos
         $criteria->addSorting(new FieldSorting('createdAt', FieldSorting::DESCENDING));
         $criteria->setLimit(1);
 
-        $latest = $this->orderTransactionRepository->search($criteria, $context)->first();
+        $latest = $this->orderTransactionRepository->search($criteria, $context)->getEntities()->first();
 
         if ($latest === null) {
             throw new OrderTransactionNotFoundException();

@@ -1,13 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @copyright 2026 Crehler Sp. z o.o.
  * @link https://crehler.com/
  * @license proprietary
  * support@crehler.com
  */
-
-declare(strict_types=1);
 
 namespace Crehler\PaymentBundle;
 
@@ -139,7 +139,13 @@ final class PaymentPluginBootstrap
      */
     public static function isPaymentPlugin(string $class): bool
     {
-        return class_exists($class) && (new ReflectionClass($class))->getConstant(self::PLUGIN_MARKER) === true;
+        if (!class_exists($class)) {
+            return false;
+        }
+
+        $reflection = new ReflectionClass($class);
+
+        return $reflection->hasConstant(self::PLUGIN_MARKER) && $reflection->getConstant(self::PLUGIN_MARKER) === true;
     }
 
     private static function pluginId(ContainerInterface $container, string $baseClass, Context $context): string

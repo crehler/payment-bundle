@@ -1,13 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @copyright 2026 Crehler Sp. z o.o.
  * @link https://crehler.com/
  * @license proprietary
  * support@crehler.com
  */
-
-declare(strict_types=1);
 
 namespace Crehler\PaymentBundle\Application\Service;
 
@@ -104,7 +104,7 @@ final readonly class SubMethodSelectionValidator
             // the customer had nothing to pick from either.
             $this->logger->error('Could not load payment sub-methods for validation; rejecting value', [
                 'paymentMethodId' => $paymentMethod->getId(),
-                'exception' => $e->getMessage(),
+                'exception' => $e,
             ]);
 
             return false;

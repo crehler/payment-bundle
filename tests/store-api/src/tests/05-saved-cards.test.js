@@ -59,7 +59,7 @@ describe('Saved Cards Tests', () => {
 
         try {
             const response = await client.getSavedCards();
-            const cards = response?.elements || [];
+            const cards = (Array.isArray(response) ? response : []);
 
             expect(response).toBeDefined();
 
@@ -102,7 +102,7 @@ describe('Saved Cards Tests', () => {
             const response = await guestClient.rawRequest('GET', '/cr/payment/card-tokens');
 
             if (response.ok) {
-                const cards = response.data?.elements || [];
+                const cards = (Array.isArray(response.data) ? response.data : []);
                 printResponse(200, {
                     'Liczba kart': `${cards.length}`,
                     'Info': 'Gość otrzymał pustą listę (oczekiwane)',

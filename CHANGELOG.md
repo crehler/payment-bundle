@@ -2,6 +2,41 @@
 
 ## Unreleased
 
+### Upgrade notes
+
+- **Shopware 6.7.1 or newer is required.** `shopware/core` is now `~6.7.1` (was `~6.6 || ~6.7`).
+  `CheckoutPlaceOrderExtension` and `OrderEntity::getPrimaryOrderTransaction()` exist only since
+  6.7.1.0; on 6.6 the consent subscriber referenced a class that does not exist.
+- **The gateway consent is validated on the server for orders placed by the customer.** When the
+  payment method's `ConsentProvider` returns a consent with `requiresAcceptance: true` (the
+  default; Tpay returns it for BLIK, transfer, card and paywall), an order without the `consent`
+  field is rejected: `POST /store-api/checkout/order` and `POST /store-api/cr/payment/blik` answer
+  400 `FRAMEWORK__CONSTRAINT_VIOLATION` with pointer `/consent`, the storefront confirm shows the
+  violation on the confirm page. Headless clients must send `consent`; the BLIK route also
+  validates `tos` like the core checkout (it was hard-coded to `true`). Themes that override the
+  confirm page must keep `@CrehlerPaymentBundle/storefront/component/consent/index.html.twig`.
+  Only contexts with `SalesChannelApiSource` are checked; orders created through the admin proxy
+  (`AdminSalesChannelApiSource`) or under another source (e.g. `SystemSource`) are not. Every
+  context built by `SalesChannelContextFactory` has `SalesChannelApiSource`, also in background
+  code (messenger, scheduled tasks), so such code placing an order with these methods must pass
+  `consent`.
+- **Logging moved to its own channel.** Channel `payment_bundle` is now `crehler_payment_bundle`
+  (service `monolog.logger.crehler_payment_bundle`), the file
+  `var/log/payment_bundle_<env>.log` is now `var/log/crehler/payment_bundle.log`, level `notice`
+  is now `info` and `max_files` 7 is now 14. Log collectors and plugins wiring
+  `monolog.logger.payment_bundle` need updating. `info` entries log ids, states, counts and the card
+  brand and last digits; no card tokens, BLIK codes or gateway payloads.
+- **A late gateway confirmation after a reopen is logged as `warning`** ("Reopened transaction to
+  honor gateway-confirmed payment"), so it can be alerted on: the customer may have paid a second
+  transaction in the meantime.
+- **`DELETE /store-api/cr/payment/saved-card/{id}` returns standard Shopware errors** instead of
+  `{"error": ...}`: `CHECKOUT__CUSTOMER_NOT_LOGGED_IN` (403) and
+  `CREHLER_PAYMENT__SAVED_CARD_NOT_FOUND` (404), and 204 without a body on success.
+- **`POST /store-api/cr/payment/blik` passes every scalar request field except `blikCode` and
+  `hash` to the order validation and placement**, as the core checkout does, instead of a fixed
+  list of six. A field another plugin adds to `order.create` validation can now be sent by headless
+  clients; the storefront BLIK form still sends only the six confirm fields.
+
 ### Fixed — cart 500 for Shopware 6.7 product bundles with a promotion (MOD-642)
 
 `CartChanger` no longer fails with `recalculateCrehlerPrice(): Argument #1 must be of type

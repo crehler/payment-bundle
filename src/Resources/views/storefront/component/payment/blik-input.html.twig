@@ -9,9 +9,18 @@
     } %}
 {% endif %}
 
+{# Error texts come from snippets; the plugin's static defaults are only a fallback. #}
+{% set options = options|merge({
+    errorMessages: {
+        invalidCode: 'blik.error.invalidCode'|trans|sw_sanitize,
+        processingError: 'blik.error.processing'|trans|sw_sanitize,
+        networkError: 'blik.error.network'|trans|sw_sanitize,
+    },
+}) %}
+
 <div class="crehler-blik-container" data-blik-payment data-blik-payment-options='{{ options|json_encode }}'>
     <div class="crehler-blik-header">
-        <span class="crehler-blik-title">{{ 'blik.code.title'|trans|default('Wprowadz kod BLIK') }}</span>
+        <span class="crehler-blik-title">{{ 'blik.code.title'|trans|sw_sanitize }}</span>
     </div>
 
     <div class="crehler-blik-input-wrapper">
@@ -28,7 +37,7 @@
 
     <div class="crehler-blik-info">
         {% sw_icon 'lock' style { size: 'xs' } %}
-        <span>{{ 'blik.code.info'|trans|default('Kod BLIK znajdziesz w aplikacji mobilnej swojego banku') }}</span>
+        <span>{{ 'blik.code.info'|trans|sw_sanitize }}</span>
     </div>
 
     <div class="crehler-blik-error" style="display: none;"></div>

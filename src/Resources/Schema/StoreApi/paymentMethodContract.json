@@ -1,0 +1,121 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Crehler Payment Bundle - Payment method contract",
+    "version": "1.0.0",
+    "description": "Shape of the payment_method.extensions.crPaymentContract runtime extension returned by /store-api/payment-method (every method of the collection) and /store-api/context (paymentMethod). Present only for methods served by a Crehler payment handler."
+  },
+  "paths": {},
+  "components": {
+    "schemas": {
+      "PaymentMethod": {
+        "properties": {
+          "extensions": {
+            "properties": {
+              "crPaymentContract": {
+                "type": "object",
+                "description": "What the method's handler declares plus the sales-channel facts headless checkouts need. Sales-channel fields are null on non-sales-channel reads (e.g. a payment method nested in /store-api/order) and when they do not apply to the method type.",
+                "required": [
+                  "type",
+                  "usesGatewayChannels",
+                  "requiresGatewayChannel"
+                ],
+                "properties": {
+                  "apiAlias": {
+                    "type": "string",
+                    "enum": [
+                      "cr_payment_contract"
+                    ]
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "blik",
+                      "card",
+                      "pbl",
+                      "wallet",
+                      "deferred",
+                      "instalments",
+                      "bank_transfer",
+                      "account",
+                      "paywall"
+                    ],
+                    "description": "Payment family declared by the handler."
+                  },
+                  "usesGatewayChannels": {
+                    "type": "boolean",
+                    "description": "Channels (banks, wallets) are fetched from the gateway — load them via crehlerPaymentSubMethodsGet."
+                  },
+                  "requiresGatewayChannel": {
+                    "type": "boolean",
+                    "description": "The gateway rejects the payment without a channel picked in the shop — block the order button until one is selected."
+                  },
+                  "consent": {
+                    "type": "object",
+                    "nullable": true,
+                    "description": "Gateway consent/clause to show at checkout. When requiresAcceptance is true it must be accepted and sent as `consent` with the order/BLIK request (validated server-side).",
+                    "required": [
+                      "content",
+                      "locale",
+                      "requiresAcceptance"
+                    ],
+                    "properties": {
+                      "apiAlias": {
+                        "type": "string",
+                        "enum": [
+                          "cr_payment_consent"
+                        ]
+                      },
+                      "content": {
+                        "type": "string",
+                        "description": "Clause text; trusted HTML (may contain links)."
+                      },
+                      "locale": {
+                        "type": "string",
+                        "example": "pl-PL"
+                      },
+                      "title": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "requiresAcceptance": {
+                        "type": "boolean",
+                        "description": "true: required checkbox; false: informational disclosure."
+                      }
+                    }
+                  },
+                  "embedCardForm": {
+                    "type": "boolean",
+                    "nullable": true,
+                    "description": "CARD only: render the provider's card form in checkout instead of redirecting to the gateway."
+                  },
+                  "blikInputPosition": {
+                    "type": "string",
+                    "nullable": true,
+                    "enum": [
+                      "checkout",
+                      "separate",
+                      "hidden",
+                      null
+                    ],
+                    "description": "BLIK only: where the BLIK code is entered — checkout (on confirm), separate (page after the order), hidden (gateway redirect)."
+                  },
+                  "waitingTimeMs": {
+                    "type": "integer",
+                    "nullable": true,
+                    "description": "How long to poll crehlerCheckPaymentStatus for the gateway confirmation, in milliseconds."
+                  },
+                  "cardFormPublicKey": {
+                    "type": "string",
+                    "nullable": true,
+                    "description": "CARD with embedCardForm only: provider's PUBLIC key (e.g. Tpay Cards API RSA key, base64) used by the embedded form to encrypt card data. Null when the provider does not publish one."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

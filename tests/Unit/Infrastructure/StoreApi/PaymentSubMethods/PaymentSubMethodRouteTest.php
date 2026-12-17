@@ -16,9 +16,12 @@ use Crehler\PaymentBundle\Domain\Entity\PaymentMethod;
 use Crehler\PaymentBundle\Domain\ValueObjects\PaymentSubMethod;
 use Crehler\PaymentBundle\Infrastructure\StoreApi\PaymentSubMethods\PaymentSubMethodRoute;
 use PHPUnit\Framework\TestCase;
+use Shopware\Core\Framework\Adapter\Cache\CacheTagCollector;
 use Shopware\Core\Framework\Routing\RoutingException;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
+use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
  * The amount is the whole reason this route takes a query parameter: channels are filtered
@@ -39,7 +42,7 @@ final class PaymentSubMethodRouteTest extends TestCase
      */
     public function testANegativeAmountIsRejectedBeforeItReachesTheProvider(): void
     {
-        $route = new PaymentSubMethodRoute($this->neverAskedPort());
+        $route = new PaymentSubMethodRoute($this->neverAskedPort(), $this->tagCollector());
 
         $this->expectException(RoutingException::class);
 
@@ -48,7 +51,7 @@ final class PaymentSubMethodRouteTest extends TestCase
 
     public function testTheSameRejectionAppliesToTheCurrentMethodRoute(): void
     {
-        $route = new PaymentSubMethodRoute($this->neverAskedPort());
+        $route = new PaymentSubMethodRoute($this->neverAskedPort(), $this->tagCollector());
 
         $this->expectException(RoutingException::class);
 
@@ -57,7 +60,7 @@ final class PaymentSubMethodRouteTest extends TestCase
 
     public function testAMissingAmountIsStillRejectedRatherThanGuessed(): void
     {
-        $route = new PaymentSubMethodRoute($this->neverAskedPort());
+        $route = new PaymentSubMethodRoute($this->neverAskedPort(), $this->tagCollector());
 
         $this->expectException(RoutingException::class);
 
@@ -71,7 +74,7 @@ final class PaymentSubMethodRouteTest extends TestCase
     public function testZeroIsAllowedThrough(): void
     {
         $port = $this->portReturningOneChannel();
-        $route = new PaymentSubMethodRoute($port);
+        $route = new PaymentSubMethodRoute($port, $this->tagCollector());
 
         $route->get(self::PAYMENT_METHOD_ID, new Request(['paymentValue' => '0']), $this->context());
 
@@ -81,7 +84,7 @@ final class PaymentSubMethodRouteTest extends TestCase
     public function testAValidAmountReachesTheProviderUnchanged(): void
     {
         $port = $this->portReturningOneChannel();
-        $route = new PaymentSubMethodRoute($port);
+        $route = new PaymentSubMethodRoute($port, $this->tagCollector());
 
         $response = $route->get(self::PAYMENT_METHOD_ID, new Request(['paymentValue' => '49595']), $this->context());
 
@@ -115,6 +118,11 @@ final class PaymentSubMethodRouteTest extends TestCase
                 )]);
             }
         };
+    }
+
+    private function tagCollector(): CacheTagCollector
+    {
+        return new CacheTagCollector(new RequestStack(), new EventDispatcher());
     }
 
     private function context(): SalesChannelContext

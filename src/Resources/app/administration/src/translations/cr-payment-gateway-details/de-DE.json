@@ -1,0 +1,40 @@
+{
+    "cr-payment-gateway": {
+        "title": "Zahlungsdetails (Zahlungsanbieter)",
+        "errorLoading": "Die Zahlungsdaten des Zahlungsanbieters konnten nicht geladen werden. Bitte später erneut versuchen.",
+        "noTransaction": "Für diese Bestellung gibt es keine Transaktion beim Zahlungsanbieter.",
+        "copy": "ID kopieren",
+        "refresh": "Aktualisieren",
+        "lastRefresh": "Letzte Aktualisierung",
+        "row": {
+            "operator": "Anbieter",
+            "id": "Transaktions-ID",
+            "status": "Status (Zahlungsanbieter)",
+            "method": "Zahlungsart",
+            "amount": "Betrag",
+            "created": "Erstellt am",
+            "title": "Titel",
+            "mode": "Modus"
+        },
+        "badge": {
+            "paid": "Bezahlt",
+            "pending": "Ausstehend",
+            "failed": "Fehlgeschlagen",
+            "refunded": "Erstattet",
+            "unknown": "Unbekannt"
+        },
+        "mode": {
+            "production": "Produktion",
+            "sandbox": "Sandbox"
+        },
+        "refunds": {
+            "label": "Erstattungen (Zahlungsanbieter)",
+            "empty": "Beim Zahlungsanbieter sind keine Erstattungen erfasst.",
+            "completed": "Abgeschlossen",
+            "in_progress": "In Bearbeitung",
+            "failed": "Fehlgeschlagen",
+            "cancelled": "Storniert"
+        },
+        "detailsUnavailable": "Die Transaktionsdetails konnten nicht vom Zahlungsanbieter geladen werden."
+    }
+}

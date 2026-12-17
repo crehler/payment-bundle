@@ -1,13 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @copyright 2026 Crehler Sp. z o.o.
  * @link https://crehler.com/
  * @license proprietary
  * support@crehler.com
  */
-
-declare(strict_types=1);
 
 namespace Crehler\PaymentBundle\Infrastructure\Api\GatewayDetails;
 
@@ -137,6 +137,6 @@ final class GatewayPaymentDetailsController
         $criteria->getAssociation('transactions')
             ->addSorting(new FieldSorting('createdAt', FieldSorting::DESCENDING));
 
-        return $this->orderRepository->search($criteria, $context)->first();
+        return $this->orderRepository->search($criteria, $context)->getEntities()->first();
     }
 }

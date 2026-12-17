@@ -1,13 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @copyright 2026 Crehler Sp. z o.o.
  * @link https://crehler.com/
  * @license proprietary
  * support@crehler.com
  */
-
-declare(strict_types=1);
 
 namespace Crehler\PaymentBundle\Infrastructure\Repository\Install;
 
@@ -63,7 +63,7 @@ final readonly class PluginPaymentMethodsRepository
 
         $criteria = new Criteria();
         $criteria->addFilter(new EqualsAnyFilter('technicalName', $technicalNames));
-        $existingPaymentMethods = $this->paymentMethodRepository->search($criteria, $context);
+        $existingPaymentMethods = $this->paymentMethodRepository->search($criteria, $context)->getEntities();
 
         $upsert = [];
         foreach ($paymentMethods as $method) {
@@ -75,6 +75,29 @@ final readonly class PluginPaymentMethodsRepository
         }
 
         return $upsert;
+    }
+
+    /**
+     * @param array<ShopwarePaymentMethod> $paymentMethods
+     *
+     * @return array<string, string>
+     */
+    public function getAssignedAvailabilityRuleIds(array $paymentMethods, Context $context): array
+    {
+        $technicalNames = array_map(fn (ShopwarePaymentMethod $method) => $method->technicalName, $paymentMethods);
+
+        $criteria = new Criteria();
+        $criteria->addFilter(new EqualsAnyFilter('technicalName', $technicalNames));
+
+        $assigned = [];
+        /** @var PaymentMethodEntity $paymentMethod */
+        foreach ($this->paymentMethodRepository->search($criteria, $context)->getEntities() as $paymentMethod) {
+            if ($paymentMethod->getTechnicalName() !== null && $paymentMethod->getAvailabilityRuleId() !== null) {
+                $assigned[$paymentMethod->getTechnicalName()] = $paymentMethod->getAvailabilityRuleId();
+            }
+        }
+
+        return $assigned;
     }
 
     /**

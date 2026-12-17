@@ -1,0 +1,28 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Crehler Payment Bundle - Gateway consent on order placement",
+    "version": "1.0.0",
+    "description": "Extends the request body of POST /store-api/checkout/order (operationId createOrder) with the gateway consent validated server-side by the bundle."
+  },
+  "paths": {
+    "/checkout/order": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "consent": {
+                    "oneOf": [{ "type": "boolean" }, { "type": "string" }],
+                    "description": "Gateway consent (payment provider regulations) accepted by the customer — send true. Required when the selected payment method has `extensions.crPaymentContract.consent.requiresAcceptance = true` (e.g. Tpay card / transfer, BLIK); otherwise ignored. Missing or false answers 400 FRAMEWORK__CONSTRAINT_VIOLATION with source.pointer \"/consent\" and no order is created (Crehler Payment Bundle)."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

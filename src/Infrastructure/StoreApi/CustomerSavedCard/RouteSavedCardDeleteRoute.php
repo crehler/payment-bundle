@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @copyright 2026 Crehler Sp. z o.o.
  * @link https://crehler.com/
@@ -7,18 +9,21 @@
  * support@crehler.com
  */
 
-declare(strict_types=1);
-
 namespace Crehler\PaymentBundle\Infrastructure\StoreApi\CustomerSavedCard;
 
 use Crehler\PaymentBundle\Application\Service\StoredCardService;
-use Shopware\Core\System\SalesChannel\SalesChannelContext;
-use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
-use Symfony\Component\HttpFoundation\{JsonResponse, Response};
+use Crehler\PaymentBundle\Infrastructure\StoreApi\CustomerSavedCard\Abstract\AbstractSavedCardDeleteRoute;
+use Crehler\PaymentBundle\Infrastructure\StoreApi\PaymentStoreApiException;
+use Shopware\Core\Checkout\Customer\CustomerException;
+use Shopware\Core\Framework\Plugin\Exception\DecorationPatternException;
+use Shopware\Core\PlatformRequest;
+use Shopware\Core\System\SalesChannel\{NoContentResponse, SalesChannelContext};
+use Symfony\Component\DependencyInjection\Attribute\{AsAlias, Autoconfigure};
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * Shared Store-API endpoint to delete a customer's stored card by its opaque id.
+ * Shared Store-API endpoint to delete a customer's stored card by its opaque id
+ * (the `token` returned by GET /store-api/cr/payment/card-tokens).
  *
  * Ownership is enforced by {@see StoredCardService::deleteForCustomer()} (customer
  * + sales-channel scoped), so a hostile id cannot remove another customer's card.
@@ -26,25 +31,36 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 #[Route(defaults: ['_routeScope' => ['store-api']])]
 #[Autoconfigure(public: true)]
-class RouteSavedCardDeleteRoute
+#[AsAlias(AbstractSavedCardDeleteRoute::class)]
+class RouteSavedCardDeleteRoute extends AbstractSavedCardDeleteRoute
 {
     public function __construct(
         private readonly StoredCardService $storedCardService,
     ) {
     }
 
+    public function getDecorated(): AbstractSavedCardDeleteRoute
+    {
+        throw new DecorationPatternException(self::class);
+    }
+
     #[Route(
         path: '/store-api/cr/payment/saved-card/{id}',
         name: 'store-api.cr.payment.saved-card.delete',
-        defaults: ['_loginRequired' => true],
+        requirements: ['id' => '[0-9a-fA-F]{32}'],
+        defaults: [
+            PlatformRequest::ATTRIBUTE_LOGIN_REQUIRED => true,
+            PlatformRequest::ATTRIBUTE_NO_STORE => true,
+        ],
         methods: ['DELETE']
     )]
-    public function delete(string $id, SalesChannelContext $context): JsonResponse
+    public function delete(string $id, SalesChannelContext $context): NoContentResponse
     {
         $customer = $context->getCustomer();
 
+        // _loginRequired already rejects guests; defensive for direct PHP callers.
         if ($customer === null || $customer->getGuest()) {
-            return new JsonResponse(['error' => 'Not authenticated'], Response::HTTP_FORBIDDEN);
+            throw CustomerException::customerNotLoggedIn();
         }
 
         $deleted = $this->storedCardService->deleteForCustomer(
@@ -56,9 +72,9 @@ class RouteSavedCardDeleteRoute
 
         // 404 (not 403) when the card is absent or not owned — avoids id enumeration.
         if (!$deleted) {
-            return new JsonResponse(['error' => 'Card not found'], Response::HTTP_NOT_FOUND);
+            throw PaymentStoreApiException::savedCardNotFound($id);
         }
 
-        return new JsonResponse(null, Response::HTTP_NO_CONTENT);
+        return new NoContentResponse();
     }
 }

@@ -1,13 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @copyright 2026 Crehler Sp. z o.o.
  * @link https://crehler.com/
  * @license proprietary
  * support@crehler.com
  */
-
-declare(strict_types=1);
 
 namespace Crehler\PaymentBundle\Infrastructure\Util\Lifecycle;
 
@@ -146,7 +146,14 @@ final class PaymentMethodManager
         $ruleId = $this->currencyRuleService->createOrUpdateCurrencyRule(new $ruleClass());
 
         $dataMapper = new PaymentMethodDataMapper($this->languageRepository, $this->paymentMediaManager, $baseClass);
-        $upsertData = $dataMapper->map($paymentMethods, $methodsToUpsert, $pluginId, $ruleId, $context);
+        $upsertData = $dataMapper->map(
+            $paymentMethods,
+            $methodsToUpsert,
+            $pluginId,
+            $ruleId,
+            $context,
+            $this->pluginPaymentMethodsRepository->getAssignedAvailabilityRuleIds($paymentMethods, $context),
+        );
 
         if (count($upsertData) === 0) {
             return;

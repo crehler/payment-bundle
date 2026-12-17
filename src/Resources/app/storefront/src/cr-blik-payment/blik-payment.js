@@ -2,6 +2,9 @@ import Plugin from 'src/plugin-system/plugin.class';
 import HttpClient from 'src/service/http-client.service';
 
 export default class BlikPayment extends Plugin {
+    /** Checkout confirm fields forwarded to the BLIK route (validated server-side). */
+    static ORDER_DATA_FIELDS = ['tos', 'revocation', 'consent', 'customerComment', 'affiliateCode', 'campaignCode'];
+
     static options = {
         blikInputSelector: '#crehlerBlikCode',
         checkoutConfirmFormSelector: '#confirmOrderForm',
@@ -96,13 +99,28 @@ export default class BlikPayment extends Plugin {
             return;
         }
 
+        // The BLIK submit bypasses the native form submit, so run the form's own validation
+        // (tos, revocation, gateway consent checkboxes) before anything is sent. The server
+        // validates the same fields again — this only gives the customer the native hints.
+        if (!this._checkoutForm.reportValidity()) {
+            return;
+        }
+
         const selectedPaymentMethod = document.querySelector('input[name="paymentMethodId"]:checked');
+        const payload = { blikCode: blikCode, paymentMethodId: selectedPaymentMethod.value };
+        const formData = new FormData(this._checkoutForm);
+
+        BlikPayment.ORDER_DATA_FIELDS.forEach((field) => {
+            if (formData.has(field)) {
+                payload[field] = formData.get(field);
+            }
+        });
 
         this._setLoadingState(true);
 
         this._client.post(
             this.options.url,
-            JSON.stringify({ blikCode: blikCode, paymentMethodId: selectedPaymentMethod.value }),
+            JSON.stringify(payload),
             this._handleBlikResponse.bind(this),
         );
     }

@@ -173,7 +173,7 @@ describe('Full Checkout Tests', () => {
                 printStep('Pobieranie submetod (banki)...');
                 try {
                     const submethodsResponse = await client.getPaymentSubMethods(paymentMethod.id, 10000);
-                    const submethods = submethodsResponse?.elements || [];
+                    const submethods = (Array.isArray(submethodsResponse) ? submethodsResponse : []);
 
                     if (submethods.length > 0) {
                         printInfo(`Dostępne submetody: ${submethods.length}`);
@@ -367,7 +367,7 @@ describe('Full Checkout Tests', () => {
 
             // Get submethods
             const submethodsResponse = await client.getPaymentSubMethods(bankMethod.id, 10000);
-            const submethods = submethodsResponse?.elements || [];
+            const submethods = (Array.isArray(submethodsResponse) ? submethodsResponse : []);
 
             if (submethods.length === 0) {
                 printWarning('Brak skonfigurowanych submetod dla przelewu bankowego - pomijam');
@@ -493,7 +493,7 @@ describe('Full Checkout Tests', () => {
             // Check for saved cards
             printStep('Sprawdzanie zapisanych kart...');
             const savedCards = await client.getSavedCards();
-            const cards = savedCards?.elements || [];
+            const cards = (Array.isArray(savedCards) ? savedCards : []);
             printInfo(`Zapisane karty: ${cards.length}`);
 
             // Create order

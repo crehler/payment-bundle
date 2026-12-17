@@ -1,13 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @copyright 2026 Crehler Sp. z o.o.
  * @link https://crehler.com/
  * @license proprietary
  * support@crehler.com
  */
-
-declare(strict_types=1);
 
 namespace Crehler\PaymentBundle\Infrastructure\ValueResolver;
 
@@ -38,7 +38,8 @@ class CheckPaymentStatusValueResolver implements ValueResolverInterface
             return [];
         }
 
-        $orderId = $request->get('orderId');
+        // JSON/form body (POST); all() keeps non-scalar values so they get the 400 below.
+        $orderId = $request->request->all()['orderId'] ?? null;
 
         if ($orderId === null) {
             throw RoutingException::missingRequestParameter('orderId');
@@ -52,7 +53,7 @@ class CheckPaymentStatusValueResolver implements ValueResolverInterface
 
         // Final "reconcile" poll (sent by the storefront once the wait window
         // elapses) — only then do we ask the gateway for a paid/not-booked mismatch.
-        $reconcile = $request->get('reconcile', false) === true;
+        $reconcile = ($request->request->all()['reconcile'] ?? false) === true;
 
         yield new CheckPaymentStatusRequest(orderId: $orderId, reconcile: $reconcile);
     }

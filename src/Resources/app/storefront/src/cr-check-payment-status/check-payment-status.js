@@ -16,6 +16,10 @@ export default class CrehlerCheckPayment extends Plugin {
         subtitleMismatch: "",
         waitingTime: 120000,
         redirectTo: "",
+        // Translated countdown per remaining second ("1", "2", "3"), each with a
+        // %seconds% placeholder; plural form is resolved in Twig by the translator.
+        redirectCountdown: {},
+        textRedirecting: "",
     }
 
     init() {
@@ -162,31 +166,35 @@ export default class CrehlerCheckPayment extends Plugin {
 
         let secondsLeft = 3;
 
-        // Build "Przekierowanie za <span>N</span> sekund..." without innerHTML so the
-        // counter value is always inserted as text, never parsed as markup.
-        const renderCountdown = (seconds, unit) => {
+        // Insert the counter as a text node (never innerHTML) at the %seconds%
+        // placeholder of the translated template passed from Twig.
+        const renderCountdown = (seconds) => {
             if (!countdownEl) {
                 return;
             }
-            countdownEl.textContent = 'Przekierowanie za ';
+            const templates = this.options.redirectCountdown || {};
+            const template = templates[String(seconds)] || '%seconds%';
+            const [before, ...rest] = template.split('%seconds%');
+
+            countdownEl.textContent = before;
             const valueEl = document.createElement('span');
             valueEl.textContent = String(seconds);
             countdownEl.appendChild(valueEl);
-            countdownEl.appendChild(document.createTextNode(` ${unit}...`));
+            countdownEl.appendChild(document.createTextNode(rest.join('%seconds%')));
         };
 
         if (countdownEl) {
-            renderCountdown(secondsLeft, 'sekund');
+            renderCountdown(secondsLeft);
             countdownEl.style.display = 'block';
         }
 
         this._countdownInterval = setInterval(() => {
             secondsLeft--;
             if (secondsLeft > 0) {
-                renderCountdown(secondsLeft, secondsLeft === 1 ? 'sekundę' : 'sekund');
+                renderCountdown(secondsLeft);
             } else {
                 if (countdownEl) {
-                    countdownEl.textContent = 'Przekierowanie...';
+                    countdownEl.textContent = this.options.textRedirecting || '';
                 }
                 clearInterval(this._countdownInterval);
 

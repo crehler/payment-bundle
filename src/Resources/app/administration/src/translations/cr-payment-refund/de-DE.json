@@ -1,0 +1,80 @@
+{
+    "cr-payment-integration": {
+        "trailer": {
+            "kicker": "Zahlungsintegration",
+            "lead": "Diese Zahlungsintegration wird bereitgestellt von",
+            "leadTail": "— Ihrem E-Commerce-Partner.",
+            "sub": "Shopware-6-Lösungen, Zahlungsintegrationen und Automatisierung von After-Sales-Prozessen."
+        }
+    },
+    "cr-payment-refund": {
+        "tab": {
+            "title": "Zahlungserstattungen"
+        },
+        "footer": "CREHLER · Modul für Zahlungserstattungen für Shopware 6",
+        "detail": {
+            "errorLoading": "Die Erstattungsdaten konnten nicht geladen werden. Bitte später erneut versuchen.",
+            "noCaptureTitle": "Für diese Transaktion liegt noch kein Capture vor",
+            "noCaptureText": "Erstattungen sind verfügbar, sobald die Zahlung verbucht ist.",
+            "notSupportedTitle": "Diese Zahlungsart unterstützt keine Erstattungen",
+            "notSupportedText": "Der ausgewählte Zahlungsanbieter unterstützt noch keine Erstattungen aus der Administration. Die Erstattung bitte direkt im Portal des Zahlungsanbieters durchführen."
+        },
+        "card": {
+            "title": "Zahlungserstattungen",
+            "totalAmount": "Gesamtbetrag",
+            "refundedAmount": "Erstattet",
+            "remainingAmount": "Verbleibend",
+            "newRefund": "Neue Erstattung",
+            "fullyRefunded": "Diese Bestellung wurde vollständig erstattet"
+        },
+        "trailer": {
+            "kicker": "Erstattungsmodul",
+            "lead": "Dieses Erstattungsmodul wird bereitgestellt von",
+            "leadTail": "— Ihrem E-Commerce-Partner.",
+            "sub": "Shopware-6-Lösungen, Zahlungsintegrationen und Automatisierung von After-Sales-Prozessen."
+        },
+        "modal": {
+            "title": "Neue Erstattung",
+            "modeFull": "Vollständig",
+            "modePartial": "Teilweise",
+            "modeLineItems": "Nach Positionen",
+            "amount": "Erstattungsbetrag",
+            "maxAvailable": "Bis zu {amount} für eine Erstattung verfügbar.",
+            "colProduct": "Produkt",
+            "colQuantity": "Menge",
+            "colAmount": "Betrag",
+            "reasonCode": "Erstattungsgrund",
+            "reasonCodePlaceholder": "Grund auswählen…",
+            "reason": "Kommentar (wird in Shopware gespeichert)",
+            "reasonPlaceholder": "Zusätzliche Notiz zu dieser Erstattung (optional)…",
+            "effectiveAmount": "Zu erstattender Betrag",
+            "brand": "Einfache Erstattungen",
+            "cancel": "Abbrechen",
+            "confirm": "Erstattung durchführen"
+        },
+        "history": {
+            "title": "Erstattungsverlauf",
+            "countOne": "1 Erstattung",
+            "countFew": "{count} Erstattungen",
+            "countMany": "{count} Erstattungen",
+            "createdAt": "Datum",
+            "amount": "Betrag",
+            "status": "Status",
+            "reason": "Grund",
+            "externalReference": "Erstattungs-ID beim Zahlungsanbieter",
+            "emptyTitle": "Keine Erstattungen",
+            "emptyText": "Abgeschlossene Erstattungen werden hier angezeigt.",
+            "state": {
+                "open": "Offen",
+                "inProgress": "In Bearbeitung",
+                "completed": "Abgeschlossen",
+                "cancelled": "Storniert",
+                "failed": "Fehlgeschlagen"
+            }
+        },
+        "refund": {
+            "success": "Die Erstattung wurde durchgeführt.",
+            "error": "Die Erstattung konnte nicht durchgeführt werden."
+        }
+    }
+}

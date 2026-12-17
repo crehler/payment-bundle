@@ -1,3 +1,6 @@
+@import "~scss/variables";
+@import "../../variables";
+
 $cr-history-grid: 1.4fr 1fr 1.1fr 1.4fr 1.3fr;
 
 .cr-refund-history {
@@ -9,7 +12,7 @@ $cr-history-grid: 1.4fr 1fr 1.1fr 1.4fr 1.3fr;
         margin-left: auto;
         font-size: 12px;
         font-weight: 600;
-        color: #8A9BAD;
+        color: $cr-payment-refund-muted-color;
     }
 
     &__head {
@@ -18,12 +21,12 @@ $cr-history-grid: 1.4fr 1fr 1.1fr 1.4fr 1.3fr;
         gap: 16px;
         padding: 14px 28px;
         background: #FBFCFE;
-        border-bottom: 1px solid #EDF1F5;
+        border-bottom: 1px solid $cr-payment-refund-divider-color;
 
         span {
             font-size: 12px;
             font-weight: 700;
-            color: #52667A;
+            color: $color-darkgray-200;
             text-transform: uppercase;
             letter-spacing: 0.04em;
         }
@@ -43,27 +46,27 @@ $cr-history-grid: 1.4fr 1fr 1.1fr 1.4fr 1.3fr;
     &__date {
         font-size: 14px;
         font-weight: 500;
-        color: #1A232C;
+        color: $cr-payment-refund-text-color;
         font-variant-numeric: tabular-nums;
     }
 
     &__amount {
         font-size: 14px;
         font-weight: 600;
-        color: #1A232C;
+        color: $cr-payment-refund-text-color;
         font-variant-numeric: tabular-nums;
     }
 
     &__reason {
         font-size: 14px;
         font-weight: 500;
-        color: #52667A;
+        color: $color-darkgray-200;
     }
 
     &__gateway {
         font-size: 14px;
         font-weight: 500;
-        color: #0870FF;
+        color: $color-shopware-brand-900;
         font-variant-numeric: tabular-nums;
         font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
     }
@@ -105,9 +108,9 @@ $cr-history-grid: 1.4fr 1fr 1.1fr 1.4fr 1.3fr;
     }
 
     &--neutral {
-        background: #EDF1F5;
-        color: #52667A;
-        .cr-refund-pill__dot { background: #8A9BAD; }
+        background: $cr-payment-refund-muted-bg;
+        color: $color-darkgray-200;
+        .cr-refund-pill__dot { background: $cr-payment-refund-muted-color; }
     }
 }
 
@@ -124,7 +127,7 @@ $cr-history-grid: 1.4fr 1fr 1.1fr 1.4fr 1.3fr;
         width: 46px;
         height: 46px;
         border-radius: 12px;
-        background: #F4F7FA;
+        background: $cr-payment-refund-subtle-bg;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -133,11 +136,11 @@ $cr-history-grid: 1.4fr 1fr 1.1fr 1.4fr 1.3fr;
     &__title {
         font-size: 14px;
         font-weight: 600;
-        color: #52667A;
+        color: $color-darkgray-200;
     }
 
     &__text {
         font-size: 13px;
-        color: #8A9BAD;
+        color: $cr-payment-refund-muted-color;
     }
 }

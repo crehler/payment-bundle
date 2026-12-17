@@ -8,11 +8,19 @@
   "paths": {
     "/cr/payment/card-tokens": {
       "get": {
-        "tags": ["Crehler Payment", "Saved Cards"],
+        "tags": [
+          "Store API",
+          "CrehlerPaymentBundle"
+        ],
         "summary": "Get customer's saved card tokens",
-        "description": "Returns a list of payment cards previously saved (tokenized) by the customer through the payment gateway. Only available for authenticated non-guest customers. Guest customers always receive an empty collection.",
+        "description": "Returns the payment cards previously saved (tokenized) by the customer for the given payment method. Only available for authenticated non-guest customers; guest customers always receive an empty list. The response is a JSON array of saved cards (Store API encodes struct collections as plain lists).",
         "operationId": "crehlerSavedCardTokens",
-        "security": [{ "ApiKey": [], "ContextToken": [] }],
+        "security": [
+          {
+            "ApiKey": [],
+            "ContextToken": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "List of saved card tokens",
@@ -27,6 +35,58 @@
           "403": {
             "description": "Customer is not logged in"
           }
+        },
+        "parameters": [
+          {
+            "name": "paymentMethodId",
+            "in": "query",
+            "required": false,
+            "description": "UUID of the payment method to list saved cards for. Defaults to the payment method of the current context.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          }
+        ]
+      }
+    },
+    "/cr/payment/saved-card/{id}": {
+      "delete": {
+        "tags": [
+          "Store API",
+          "CrehlerPaymentBundle"
+        ],
+        "summary": "Delete a saved card of the logged-in customer",
+        "description": "Deletes a stored card by its opaque id (the `token` field of GET /cr/payment/card-tokens). The card must belong to the logged-in (non-guest) customer and the current sales channel; otherwise 404 is returned so card ids cannot be enumerated.",
+        "operationId": "crehlerSavedCardDelete",
+        "security": [
+          {
+            "ApiKey": [],
+            "ContextToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Saved card id (`token` from GET /cr/payment/card-tokens).",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Card deleted"
+          },
+          "403": {
+            "description": "Customer is not logged in or is a guest (CHECKOUT__CUSTOMER_NOT_LOGGED_IN)"
+          },
+          "404": {
+            "description": "Card not found or not owned by the customer (CREHLER_PAYMENT__SAVED_CARD_NOT_FOUND)"
+          }
         }
       }
     }
@@ -34,20 +94,10 @@
   "components": {
     "schemas": {
       "SavedCardTokensResponse": {
-        "type": "object",
-        "description": "Collection of saved card tokens.",
-        "properties": {
-          "elements": {
-            "type": "array",
-            "description": "List of saved payment cards. Empty array for guest customers or customers with no saved cards.",
-            "items": {
-              "$ref": "#/components/schemas/SavedCardStruct"
-            }
-          },
-          "apiAlias": {
-            "type": "string",
-            "example": "cr_payment_saved_card_token_response"
-          }
+        "type": "array",
+        "description": "Saved payment cards. Empty array for guests or customers without saved cards.",
+        "items": {
+          "$ref": "#/components/schemas/SavedCardStruct"
         }
       },
       "SavedCardStruct": {
@@ -56,7 +106,7 @@
         "properties": {
           "token": {
             "type": "string",
-            "description": "Opaque token identifying the saved card at the payment gateway. Used when initiating a payment with a saved card."
+            "description": "Opaque id of the saved card in the shop (crehler_payment_stored_card.id) — never the gateway token. Pass it to the provider payment flow (e.g. Tpay tpayCardToken) or to DELETE /cr/payment/saved-card/{id}."
           },
           "brandImgUrl": {
             "type": "string",
@@ -91,16 +141,31 @@
           "preferred": {
             "type": "boolean",
             "nullable": true,
-            "description": "Whether this card is marked as the customer's preferred/default card. Defaults to false."
+            "description": "Whether this card is marked as the customer's preferred card."
           },
           "cardScheme": {
             "type": "string",
             "nullable": true,
             "description": "Optional card scheme identifier (e.g. for co-branded cards).",
             "example": "MC"
+          },
+          "apiAlias": {
+            "type": "string",
+            "enum": [
+              "cr_payment_saved_card"
+            ]
           }
         },
-        "required": ["token", "brandImgUrl", "status", "expirationYear", "expirationMonth", "cardNumberMasked", "cardBrand"]
+        "required": [
+          "token",
+          "brandImgUrl",
+          "status",
+          "expirationYear",
+          "expirationMonth",
+          "cardNumberMasked",
+          "cardBrand",
+          "apiAlias"
+        ]
       }
     }
   }

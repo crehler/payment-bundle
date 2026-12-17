@@ -1,10 +1,11 @@
 {% set consent = page.extensions[constant('Crehler\\PaymentBundle\\Infrastructure\\Struct\\CheckoutConfirmPageExtensionStruct::API_ALIAS')].consent %}
 
 {% if consent.requiresAcceptance %}
-    {# Acceptance consent (e.g. gateway regulations): a required checkbox. #}
+    {# Acceptance consent (e.g. gateway regulations): a required checkbox, also validated on the
+       server when the order is placed (CheckoutPlaceOrderConsentSubscriber, field "consent"). #}
     <div class="form-check">
         <input type="checkbox"
-               class="checkout-confirm-tos-checkbox form-check-input"
+               class="checkout-confirm-tos-checkbox form-check-input{% if formViolations and formViolations.getViolations('/consent') is not empty %} is-invalid{% endif %}"
                id="consent"
                name="consent"
                required="required"

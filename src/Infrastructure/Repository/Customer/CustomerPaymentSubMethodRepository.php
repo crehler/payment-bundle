@@ -1,13 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @copyright 2026 Crehler Sp. z o.o.
  * @link https://crehler.com/
  * @license proprietary
  * support@crehler.com
  */
-
-declare(strict_types=1);
 
 namespace Crehler\PaymentBundle\Infrastructure\Repository\Customer;
 
@@ -77,7 +77,7 @@ final class CustomerPaymentSubMethodRepository implements CustomerPaymentSubMeth
     {
         $criteria = new Criteria([$paymentMethodId]);
 
-        return $this->paymentMethodRepository->search(criteria: $criteria, context: $context)->count() > 0;
+        return $this->paymentMethodRepository->search(criteria: $criteria, context: $context)->getEntities()->count() > 0;
     }
 
     private function getPaymentMethodKey(CustomerPaymentSubMethodEntity $method): string

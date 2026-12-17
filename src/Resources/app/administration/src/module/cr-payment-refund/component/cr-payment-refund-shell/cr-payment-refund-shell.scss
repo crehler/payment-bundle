@@ -1,3 +1,6 @@
+@import "~scss/variables";
+@import "../../variables";
+
 // Generic centered "state" body for the refund shell (no-capture, errors, …).
 // The tile chrome (.cr-refund-tile) and trailer (.cr-refund-trailer) styles live
 // in cr-payment-refund-card.scss and are reused here.
@@ -30,7 +33,7 @@
 
         &--info {
             background: #EAF3FF;
-            color: #0870FF;
+            color: $color-shopware-brand-900;
         }
     }
 
@@ -38,13 +41,13 @@
         font-size: 20px;
         font-weight: 700;
         letter-spacing: -0.02em;
-        color: #1A232C;
+        color: $cr-payment-refund-text-color;
     }
 
     &__text {
         font-size: 14px;
         font-weight: 500;
-        color: #8A9BAD;
+        color: $cr-payment-refund-muted-color;
         line-height: 1.55;
         max-width: 460px;
     }

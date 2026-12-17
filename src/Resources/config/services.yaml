@@ -1,7 +1,3 @@
-imports:
-  - {resource: 'packages/monolog.yaml'}
-  - {resource: 'packages/shopware.yaml'}
-
 services:
   _defaults:
     autowire: true
@@ -20,10 +16,9 @@ services:
   Crehler\PaymentBundle\Domain\Contract\PaymentSubMethodPort:
     alias: 'Crehler\PaymentBundle\Infrastructure\Adapter\PaymentSubMethodAdapter'
 
+  # public: resolved from the container by PluginHelperAwareTrait during plugin lifecycle.
   Crehler\PaymentBundle\Shared\EnhancedLogger:
     public: true
-    arguments:
-      $decoratedLogger: '@monolog.logger.payment_bundle'
 
   # Shared encrypted card-token storage. The card-encryption key is a dedicated,
   # auto-generated defuse key kept in the PRIVATE filesystem (never in the DB, where

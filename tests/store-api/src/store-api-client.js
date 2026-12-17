@@ -271,9 +271,13 @@ export class StoreApiClient {
 
     /**
      * Create an order from the current cart.
+     *
+     * @param {object} [options]
+     * @param {boolean} [options.consent=true] - Gateway consent accepted (validated server-side
+     *   by CheckoutPlaceOrderConsentSubscriber when the method's consent requires acceptance)
      */
-    async createOrder() {
-        return this.#request('POST', '/checkout/order');
+    async createOrder(options = {}) {
+        return this.#request('POST', '/checkout/order', { consent: options.consent ?? true });
     }
 
     /**
@@ -305,6 +309,7 @@ export class StoreApiClient {
      * @see PaymentSubMethodRoute
      * @param {string} paymentMethodId - Payment method ID
      * @param {number} paymentValue - Cart value in smallest currency unit (e.g., grosze)
+     * @returns {Promise<Array<{providerId: string, name: string, shopwareId: string, mediaUrl: string}>>} plain JSON array
      */
     async getPaymentSubMethods(paymentMethodId, paymentValue = 10000) {
         return this.#request('GET', `/cr/payment-sub-methods/${paymentMethodId}?paymentValue=${paymentValue}`);
@@ -348,13 +353,26 @@ export class StoreApiClient {
      * @param {object} [options]
      * @param {string} [options.finishUrl] - Optional custom URL for successful payment redirect
      * @param {string} [options.errorUrl] - Optional custom URL for failed payment redirect
+     * @param {boolean} [options.tos=true] - Terms accepted (validated server-side when core.cart.showTosCheckbox)
+     * @param {boolean} [options.consent=true] - Gateway consent accepted (validated when the provider requires it)
+     * @param {boolean} [options.revocation] - Revocation waiver (required for digital goods)
+     * @param {string} [options.customerComment] - Comment stored on the order
      * @returns {Promise<{success: boolean, redirectUrl?: string, error?: string, orderId: string}>}
      */
     async processBlikPayment(paymentMethodId, blikCode, options = {}) {
         const body = {
             paymentMethodId,
             blikCode,
+            tos: options.tos ?? true,
+            consent: options.consent ?? true,
         };
+
+        if (options.revocation !== undefined) {
+            body.revocation = options.revocation;
+        }
+        if (options.customerComment) {
+            body.customerComment = options.customerComment;
+        }
 
         if (options.finishUrl) {
             body.finishUrl = options.finishUrl;
@@ -394,10 +412,35 @@ export class StoreApiClient {
     /**
      * Get customer's saved card tokens.
      * @see RouteSavedCardTokenRoute
-     * @returns {Promise<{elements: Array}>}
+     * Store API encodes the collection as a plain JSON array (cr_payment_saved_card items).
+     * @param {string} [paymentMethodId] - Defaults to the payment method of the context
+     * @returns {Promise<Array<{token: string, cardBrand: string, cardNumberMasked: string}>>}
      */
-    async getSavedCards() {
-        return this.#request('GET', '/cr/payment/card-tokens');
+    async getSavedCards(paymentMethodId) {
+        const query = paymentMethodId ? `?paymentMethodId=${paymentMethodId}` : '';
+
+        return this.#request('GET', `/cr/payment/card-tokens${query}`);
+    }
+
+    /**
+     * Delete a saved card of the logged-in customer (204; 404 when not owned).
+     * @see RouteSavedCardDeleteRoute
+     * @param {string} id - `token` from getSavedCards()
+     */
+    async deleteSavedCard(id) {
+        return this.#request('DELETE', `/cr/payment/saved-card/${id}`);
+    }
+
+    // ==================== Payment retry ====================
+
+    /**
+     * Reopen an abandoned in_progress payment so the method can be changed.
+     * @see OrderPaymentReopenRoute
+     * @param {string} orderId
+     * @returns {Promise<{orderId: string, status: 'reopened'|'already_editable'}>}
+     */
+    async reopenOrderPayment(orderId) {
+        return this.#request('POST', `/cr/payment/order/${orderId}/reopen`);
     }
 
     // ==================== Customer ====================

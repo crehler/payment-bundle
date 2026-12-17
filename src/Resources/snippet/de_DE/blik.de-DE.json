@@ -1,0 +1,31 @@
+{
+    "blik": {
+        "code": {
+            "title": "BLIK-Code eingeben",
+            "info": "Den BLIK-Code finden Sie in der mobilen App Ihrer Bank"
+        },
+        "payment": {
+            "edit": "Zahlungsart ändern",
+            "submit": "Bezahlen",
+            "processing": "Wird verarbeitet..."
+        },
+        "waiting": {
+            "title": "Bestätigen Sie die Zahlung in Ihrer App",
+            "check": {
+                "phone": "Öffnen Sie Ihre Banking-App und bestätigen Sie die BLIK-Zahlung"
+            },
+            "timer": "Warten auf Bestätigung...",
+            "help": "Schließen Sie diese Seite nicht. Die Zahlung wird automatisch bestätigt, sobald Sie sie in Ihrer Banking-App freigegeben haben.",
+            "order_number": "Bestellnummer",
+            "amount": "Zu zahlender Betrag",
+            "time": "Sie haben 2 Minuten Zeit, um die Zahlung zu bestätigen"
+        },
+        "success": "Zahlung erfolgreich abgeschlossen! Sie werden weitergeleitet...",
+        "failed": "Zahlung fehlgeschlagen",
+        "error": {
+            "invalidCode": "Der BLIK-Code muss aus 6 Ziffern bestehen",
+            "processing": "Bei der Verarbeitung der BLIK-Zahlung ist ein Fehler aufgetreten",
+            "network": "Verbindungsfehler. Bitte versuchen Sie es erneut."
+        }
+    }
+}

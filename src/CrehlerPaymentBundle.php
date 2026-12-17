@@ -1,13 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @copyright 2026 Crehler Sp. z o.o.
  * @link https://crehler.com/
  * @license proprietary
  * support@crehler.com
  */
-
-declare(strict_types=1);
 
 namespace Crehler\PaymentBundle;
 
@@ -38,6 +38,11 @@ class CrehlerPaymentBundle extends Bundle
     public function build(ContainerBuilder $container): void
     {
         parent::build($container);
+
+        // A plain Bundle does not load Resources/config/packages on its own: loads
+        // packages/*.yaml (+ packages/<env>/*.yaml) — monolog channel crehler_payment_bundle
+        // and the BLIK rate limiter.
+        $this->buildDefaultConfig($container);
 
         // RefundProviderPort implementations live in the provider plugins (Tpay/PayU/…).
         // Tag them globally so AbstractPaymentMethodHandler can collect them via

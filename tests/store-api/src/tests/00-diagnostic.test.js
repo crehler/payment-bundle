@@ -124,7 +124,7 @@ describe('Diagnostic Tests', () => {
         for (const pm of methods) {
             try {
                 const submethodsResponse = await client.getPaymentSubMethods(pm.id, 10000);
-                const submethods = submethodsResponse?.elements || [];
+                const submethods = (Array.isArray(submethodsResponse) ? submethodsResponse : []);
 
                 if (submethods.length > 0) {
                     console.log(`  ${pm.name}: ${submethods.length} submetod`);

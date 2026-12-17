@@ -1,13 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @copyright 2026 Crehler Sp. z o.o.
  * @link https://crehler.com/
  * @license proprietary
  * support@crehler.com
  */
-
-declare(strict_types=1);
 
 namespace Crehler\PaymentBundle\Infrastructure\Repository;
 
@@ -32,7 +32,7 @@ class CurrencyRepository implements CurrencyRepositoryPort
         $criteria = new Criteria();
         $criteria->addFilter(new EqualsAnyFilter('isoCode', $isoCodes));
 
-        $currencies = $this->currencyRepository->search($criteria, $this->context);
+        $currencies = $this->currencyRepository->search($criteria, $this->context)->getEntities();
         $result = [];
 
         /** @var CurrencyEntity $currency */

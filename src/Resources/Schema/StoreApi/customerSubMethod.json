@@ -8,11 +8,19 @@
   "paths": {
     "/customer/cr/payment-sub-method": {
       "get": {
-        "tags": ["Crehler Payment", "Customer Sub-Method"],
+        "tags": [
+          "Store API",
+          "CrehlerPaymentBundle"
+        ],
         "summary": "Get customer's selected sub-method",
-        "description": "Returns the customer's currently selected payment sub-method. Resolved from the session first, then from the customer's account (logged-in or guest). Used to pre-select the previously chosen bank or e-wallet in the UI.",
+        "description": "Returns the customer's currently selected payment sub-method. Resolved from the session first, then from the customer's account (logged-in or guest). Used to pre-select the previously chosen bank or e-wallet in the UI.\n\nThe selection is set through PATCH /store-api/context with `paymentSubMethod` (+ `paymentSubMethodFor`), see updateContext.",
         "operationId": "crehlerCustomerSubMethodGet",
-        "security": [{ "ApiKey": [], "ContextToken": [] }],
+        "security": [
+          {
+            "ApiKey": [],
+            "ContextToken": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Customer's selected payment sub-method",
@@ -27,7 +35,19 @@
           "403": {
             "description": "No customer context (neither logged-in nor guest)"
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "paymentMethodId",
+            "in": "query",
+            "required": false,
+            "description": "UUID of the payment method whose selected sub-method (bank/channel) is returned. Defaults to the payment method of the current context.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          }
+        ]
       }
     }
   },
@@ -50,10 +70,14 @@
           },
           "apiAlias": {
             "type": "string",
-            "example": "cr_payment_customer_sub_method_response"
+            "enum": [
+              "cr_payment_customer_sub_method"
+            ]
           }
         },
-        "required": ["paymentMethodId"]
+        "required": [
+          "paymentMethodId"
+        ]
       }
     }
   }

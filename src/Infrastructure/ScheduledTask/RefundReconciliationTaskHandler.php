@@ -1,13 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @copyright 2026 Crehler Sp. z o.o.
  * @link https://crehler.com/
  * @license proprietary
  * support@crehler.com
  */
-
-declare(strict_types=1);
 
 namespace Crehler\PaymentBundle\Infrastructure\ScheduledTask;
 
@@ -70,9 +70,8 @@ final class RefundReconciliationTaskHandler extends ScheduledTaskHandler
                 'errors' => $report['errors'],
             ]);
         } catch (Throwable $e) {
-            $this->exceptionLogger->error('Pending refund finalization crashed', [
-                'exception' => $e::class,
-                'message' => $e->getMessage(),
+            $this->logger->error('Pending refund finalization crashed', [
+                'exception' => $e,
             ]);
         }
     }
@@ -92,9 +91,9 @@ final class RefundReconciliationTaskHandler extends ScheduledTaskHandler
                     'errors' => $report->errors,
                 ]);
             } catch (Throwable $e) {
-                $this->exceptionLogger->error('Refund reconciliation provider crashed', [
-                    'exception' => $e::class,
-                    'message' => $e->getMessage(),
+                $this->logger->error('Refund reconciliation provider crashed', [
+                    'provider' => $provider::class,
+                    'exception' => $e,
                 ]);
             }
         }

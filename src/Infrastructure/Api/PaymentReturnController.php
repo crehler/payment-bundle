@@ -1,13 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @copyright 2026 Crehler Sp. z o.o.
  * @link https://crehler.com/
  * @license proprietary
  * support@crehler.com
  */
-
-declare(strict_types=1);
 
 namespace Crehler\PaymentBundle\Infrastructure\Api;
 
@@ -17,6 +17,7 @@ use Shopware\Core\Checkout\Payment\Cart\Token\{JWTFactoryV2, TokenFactoryInterfa
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
+use Shopware\Core\PlatformRequest;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\{Autoconfigure, Autowire};
 use Symfony\Component\HttpFoundation\{RedirectResponse, Request, Response};
@@ -55,7 +56,11 @@ final class PaymentReturnController extends AbstractController
     #[Route(
         path: 'payment/return/{orderTransactionId}',
         name: 'frontend.cr.payment.return',
-        defaults: ['auth_required' => false],
+        defaults: [
+            'auth_required' => false,
+            // Signed per-transaction return from the gateway — never cached.
+            PlatformRequest::ATTRIBUTE_NO_STORE => true,
+        ],
         methods: ['GET']
     )]
     public function handle(string $orderTransactionId, Request $request): Response
@@ -77,7 +82,7 @@ final class PaymentReturnController extends AbstractController
 
         /** @var OrderTransactionEntity|null $orderTransaction */
         $orderTransaction = $this->orderTransactionRepository
-            ->search($criteria, $context)
+            ->search($criteria, $context)->getEntities()
             ->first();
 
         if ($orderTransaction === null) {

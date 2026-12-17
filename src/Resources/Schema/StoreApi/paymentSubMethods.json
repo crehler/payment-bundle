@@ -8,11 +8,18 @@
   "paths": {
     "/cr/payment-sub-methods/{paymentId}": {
       "get": {
-        "tags": ["Crehler Payment", "Sub-Methods"],
+        "tags": [
+          "Store API",
+          "CrehlerPaymentBundle"
+        ],
         "summary": "Get sub-methods for a payment method",
         "description": "Returns available sub-methods (e.g. banks, e-wallets) for the given payment method ID. Sub-methods represent concrete payment options within a payment method type. Results can be filtered by payment value to exclude options outside their amount limits.",
         "operationId": "crehlerPaymentSubMethodsGet",
-        "security": [{ "ApiKey": [] }],
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "paymentId",
@@ -21,17 +28,17 @@
             "description": "UUID of the payment method to get sub-methods for.",
             "schema": {
               "type": "string",
-              "format": "uuid"
+              "pattern": "^[0-9a-f]{32}$"
             }
           },
           {
             "name": "paymentValue",
             "in": "query",
-            "required": false,
-            "description": "Payment amount in minor units (e.g. cents/grosze). Used to filter sub-methods by their min/max amount limits. Defaults to 10000 (100.00).",
+            "required": true,
+            "description": "Checkout amount in minor units (grosze/cents, i.e. round(amount * 100)). Required — channels are filtered by their min/max limits, a missing value answers 400 (FRAMEWORK__MISSING_REQUEST_PARAMETER), a negative one 400 (FRAMEWORK__INVALID_REQUEST_PARAMETER).",
             "schema": {
               "type": "integer",
-              "default": 10000
+              "minimum": 0
             }
           }
         ],
@@ -51,20 +58,27 @@
     },
     "/cr/payment-sub-methods": {
       "get": {
-        "tags": ["Crehler Payment", "Sub-Methods"],
+        "tags": [
+          "Store API",
+          "CrehlerPaymentBundle"
+        ],
         "summary": "Get sub-methods for current payment method",
         "description": "Returns available sub-methods for the payment method currently set in the sales channel context. Equivalent to calling the {paymentId} variant with the context's active payment method.",
         "operationId": "crehlerPaymentSubMethodsCurrent",
-        "security": [{ "ApiKey": [] }],
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "paymentValue",
             "in": "query",
-            "required": false,
-            "description": "Payment amount in minor units (e.g. cents/grosze). Used to filter sub-methods by their min/max amount limits. Defaults to 10000 (100.00).",
+            "required": true,
+            "description": "Checkout amount in minor units (grosze/cents, i.e. round(amount * 100)). Required — channels are filtered by their min/max limits, a missing value answers 400 (FRAMEWORK__MISSING_REQUEST_PARAMETER), a negative one 400 (FRAMEWORK__INVALID_REQUEST_PARAMETER).",
             "schema": {
               "type": "integer",
-              "default": 10000
+              "minimum": 0
             }
           }
         ],
@@ -81,25 +95,38 @@
           }
         }
       }
+    },
+    "/context": {
+      "patch": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "paymentSubMethod": {
+                    "type": "string",
+                    "description": "CrehlerPaymentBundle: provider id of the selected payment sub-method (bank / channel, `providerId` from GET /cr/payment-sub-methods). Validated against the channels offered for the payment method (paymentMethodId of this request, else of the context) — an unknown value answers 400 FRAMEWORK__INVALID_REQUEST_PARAMETER. Stored in the session and on the customer (customFields.crehler_payments); guests need an existing guest customer."
+                  },
+                  "paymentSubMethodFor": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{32}$",
+                    "description": "CrehlerPaymentBundle: payment method id the paymentSubMethod was chosen for. When it differs from the method being switched to, the value is treated as stale and ignored (no error)."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
       "PaymentSubMethodsResponse": {
-        "type": "object",
-        "description": "Collection of payment sub-methods.",
-        "properties": {
-          "elements": {
-            "type": "array",
-            "description": "List of available payment sub-methods.",
-            "items": {
-              "$ref": "#/components/schemas/PaymentSubMethodStruct"
-            }
-          },
-          "apiAlias": {
-            "type": "string",
-            "example": "cr_payment_sub_method_response"
-          }
+        "type": "array",
+        "description": "Available payment sub-methods (banks / channels). Store API encodes struct collections as plain JSON lists.",
+        "items": {
+          "$ref": "#/components/schemas/PaymentSubMethodStruct"
         }
       },
       "PaymentSubMethodStruct": {
@@ -108,7 +135,7 @@
         "properties": {
           "providerId": {
             "type": "string",
-            "description": "Provider-specific identifier for this sub-method. Used when saving the customer's selection via the customer sub-method endpoint.",
+            "description": "Provider-specific identifier of the sub-method. Save the selection with PATCH /store-api/context {paymentMethodId, paymentSubMethod: providerId, paymentSubMethodFor: paymentMethodId}.",
             "example": "ai"
           },
           "name": {
@@ -118,7 +145,7 @@
           },
           "shopwareId": {
             "type": "string",
-            "format": "uuid",
+            "pattern": "^[0-9a-f]{32}$",
             "description": "UUID of the parent Shopware payment method this sub-method belongs to."
           },
           "mediaUrl": {
@@ -126,18 +153,20 @@
             "description": "URL to the sub-method's icon or logo image.",
             "example": "/bundles/fakecrehlerpayment/icons/bank.svg"
           },
-          "minAmount": {
-            "type": "integer",
-            "nullable": true,
-            "description": "Minimum transaction amount in minor units for this sub-method. Null means no minimum."
-          },
-          "maxAmount": {
-            "type": "integer",
-            "nullable": true,
-            "description": "Maximum transaction amount in minor units for this sub-method. Null means no maximum."
+          "apiAlias": {
+            "type": "string",
+            "enum": [
+              "cr_payment_sub_method"
+            ]
           }
         },
-        "required": ["providerId", "name", "shopwareId", "mediaUrl"]
+        "required": [
+          "providerId",
+          "name",
+          "shopwareId",
+          "mediaUrl",
+          "apiAlias"
+        ]
       }
     }
   }

@@ -1,13 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @copyright 2026 Crehler Sp. z o.o.
  * @link https://crehler.com/
  * @license proprietary
  * support@crehler.com
  */
-
-declare(strict_types=1);
 
 namespace Crehler\PaymentBundle\Application\Service;
 
@@ -59,7 +59,7 @@ final readonly class TransactionDescriptionRenderer
         private SystemConfigService $systemConfigService,
         private EntityRepository $salesChannelRepository,
         private EventDispatcherInterface $eventDispatcher,
-        #[Autowire(service: 'monolog.logger.payment_bundle')]
+        #[Autowire(service: 'monolog.logger.crehler_payment_bundle')]
         private LoggerInterface $logger,
     ) {
     }
@@ -159,7 +159,7 @@ final readonly class TransactionDescriptionRenderer
         }
 
         $criteria = new Criteria([$salesChannelId]);
-        $salesChannel = $this->salesChannelRepository->search($criteria, Context::createDefaultContext())->first();
+        $salesChannel = $this->salesChannelRepository->search($criteria, Context::createDefaultContext())->getEntities()->first();
 
         return $salesChannel?->getName() ?? '';
     }

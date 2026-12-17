@@ -1,13 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @copyright 2026 Crehler Sp. z o.o.
  * @link https://crehler.com/
  * @license proprietary
  * support@crehler.com
  */
-
-declare(strict_types=1);
 
 namespace Crehler\PaymentBundle\Infrastructure\Util;
 
@@ -53,7 +53,7 @@ final readonly class PaymentMethodMediaManager
         $baseName = pathinfo($iconName, PATHINFO_FILENAME) ?: $iconName;
         $criteria = new Criteria();
         $criteria->addFilter(new EqualsFilter('fileName', $baseName));
-        $existingMedia = $this->mediaRepository->search($criteria, $context)->first();
+        $existingMedia = $this->mediaRepository->search($criteria, $context)->getEntities()->first();
 
         if ($existingMedia) {
             return $existingMedia->getId();
@@ -129,7 +129,7 @@ final readonly class PaymentMethodMediaManager
         $criteria->addFilter(new EqualsFilter('defaultFolder.entity', 'payment_method'));
         $criteria->setLimit(1);
 
-        return $this->mediaFolderRepository->search($criteria, $context)->first()?->getId();
+        return $this->mediaFolderRepository->search($criteria, $context)->getEntities()->first()?->getId();
     }
 
     private function getMediaId(string $paymentMethodId, Context $context): ?string
@@ -137,6 +137,6 @@ final readonly class PaymentMethodMediaManager
         $criteria = new Criteria([$paymentMethodId]);
         $criteria->addAssociation('media');
 
-        return $this->paymentMethodRepository->search($criteria, $context)->first()?->getMediaId();
+        return $this->paymentMethodRepository->search($criteria, $context)->getEntities()->first()?->getMediaId();
     }
 }

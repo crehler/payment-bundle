@@ -14,7 +14,6 @@
         "footer": "CREHLER · Payment refund module for Shopware 6",
         "detail": {
             "errorLoading": "Failed to load refund data. Please try again later.",
-            "noCapture": "No capture for this transaction yet. Refunds become available once the payment is settled.",
             "noCaptureTitle": "No capture for this transaction",
             "noCaptureText": "Refunds will become available once the payment is settled.",
             "notSupportedTitle": "This payment method does not support refunds",

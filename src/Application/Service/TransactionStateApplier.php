@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @copyright 2026 Crehler Sp. z o.o.
  * @link https://crehler.com/
@@ -7,18 +9,18 @@
  * support@crehler.com
  */
 
-declare(strict_types=1);
-
 namespace Crehler\PaymentBundle\Application\Service;
 
 use Crehler\PaymentBundle\Domain\ValueObjects\TransactionStateTransition;
 use Crehler\PaymentBundle\Shared\EnhancedLogger;
-use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\{OrderTransactionEntity, OrderTransactionStateHandler};
+use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\{OrderTransactionEntity, OrderTransactionStateHandler, OrderTransactionStates};
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
 use Shopware\Core\System\StateMachine\Exception\IllegalTransitionException;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+
+use function method_exists;
 
 /**
  * Translates a canonical TransactionStateTransition into the matching Shopware
@@ -61,6 +63,7 @@ final class TransactionStateApplier
         try {
             match ($transition) {
                 TransactionStateTransition::PAID => $this->transitionToPaid($orderTransactionId, $context),
+                TransactionStateTransition::PAID_PARTIALLY => $this->transitionToPaid($orderTransactionId, $context, partially: true),
                 TransactionStateTransition::FAILED,
                 TransactionStateTransition::CANCELLED => $this->transitionToUnpaid($transition, $orderTransactionId, $context),
                 TransactionStateTransition::REFUNDED => $this->orderTransactionStateHandler->refund(
@@ -152,11 +155,12 @@ final class TransactionStateApplier
      * transaction is stuck in failed/cancelled, reopen it first and pay — the gateway
      * confirmation is authoritative. Already-settled states are left untouched.
      */
-    private function transitionToPaid(string $orderTransactionId, Context $context): void
+    private function transitionToPaid(string $orderTransactionId, Context $context, bool $partially = false): void
     {
         $currentState = $this->currentTransactionState($orderTransactionId, $context);
 
-        if ($this->gatewayStateVerifier->isSettled($currentState)) {
+        if ($this->gatewayStateVerifier->isSettled($currentState)
+            || ($partially && $currentState === OrderTransactionStates::STATE_PARTIALLY_PAID)) {
             return; // payment already recognized — a repeated "paid" is a no-op
         }
 
@@ -171,14 +175,20 @@ final class TransactionStateApplier
             return;
         }
 
+        $pay = match (true) {
+            !$partially => fn () => $this->orderTransactionStateHandler->paid($orderTransactionId, $context),
+            method_exists($this->orderTransactionStateHandler, 'paidPartially') => fn () => $this->orderTransactionStateHandler->paidPartially($orderTransactionId, $context),
+            default => fn () => $this->orderTransactionStateHandler->payPartially($orderTransactionId, $context),
+        };
+
         try {
-            $this->orderTransactionStateHandler->paid($orderTransactionId, $context);
+            $pay();
         } catch (IllegalTransitionException) {
             // failed / cancelled / other non-direct state → reopen, then pay.
             $this->orderTransactionStateHandler->reopen($orderTransactionId, $context);
-            $this->orderTransactionStateHandler->paid($orderTransactionId, $context);
+            $pay();
 
-            $this->logger->info('Reopened transaction to honor gateway-confirmed payment', [
+            $this->logger->warning('Reopened transaction to honor gateway-confirmed payment', [
                 'orderTransactionId' => $orderTransactionId,
                 'previousState' => $currentState,
             ]);
